@@ -113,6 +113,9 @@ int try_put_stone(unsigned int *board, int cx, int cy, int stone) {
 
     int x = cx + dx;
     int y = cy + dy;
+    if (x < 0 || 7 < x || y < 0 || 7 < y) {
+      continue;
+    }
     int prev_st = get_stone(board, x, y);
     if (prev_st == 1 || prev_st == stone) {
       // 隣に石が無いか、自分の石があるなら、ひっくり返せない
