@@ -185,11 +185,13 @@ int eval_move(unsigned int *board, int x, int y, int stone, int depth) {
       // バグあり。AIが白か黒かによって打つ手が変わっちゃう
     }
 
-    if (stone == ai_turn && ai_turn == 0) {
-      // AI の手番の評価、かつ AI が黒石
-      // 相手=白 は評価値が最低になるように打つと考える
+    if (stone == ai_turn) {
+      // AI の手番の評価
+      // 相手は評価値が最低になるように打つと考える
       return min_ev;
     } else {
+      // 相手の手番の評価
+      // 自分は評価値が最高になるように打つ
       return max_ev;
     }
   }
