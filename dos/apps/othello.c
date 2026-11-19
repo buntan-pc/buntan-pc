@@ -1,13 +1,13 @@
 #include "syscall.h"
 #include "mmio.h"
 #include "printf.h"
+#include "othello_ai.h"
 
 unsigned int board[8];
 unsigned int board_prev[8];
 int cx;
 int cy;
 int turn = 0; // 0=black 1=none 2=white
-int ai_turn = 2;
 int ai_lastx = -1;
 int ai_lasty = -1;
 char kifu[60];
@@ -80,201 +80,6 @@ void print_board(unsigned int *board) {
       line = line >> 2;
     }
     sys_put_string("\x1B[E", -1); // カーソルを次の行の左端へ
-  }
-}
-
-int get_stone(unsigned int *board, int x, int y) {
-  return (board[y] >> 2*x) & 3;
-}
-
-void put_stone(unsigned int *board, int x, int y, int stone) {
-  board[y] = (board[y] & ~(3 << 2*x)) | (stone << 2*x);
-}
-
-int try_put_stone(unsigned int *board, int cx, int cy, int stone) {
-  if (get_stone(board, cx, cy) != 1) {
-    return -1;
-  }
-
-  int rev_cnt = 0;
-  for (int dir = 0; dir < 8; ++dir) {
-    int dx = 0;
-    if (dir <= 1 || dir == 7) {
-      dx = 1;
-    } else if (3 <= dir && dir <= 5) {
-      dx = -1;
-    }
-    int dy = 0;
-    if (1 <= dir && dir <= 3) {
-      dy = -1;
-    } else if (dir >= 5) {
-      dy = 1;
-    }
-
-    int x = cx + dx;
-    int y = cy + dy;
-    if (x < 0 || 7 < x || y < 0 || 7 < y) {
-      continue;
-    }
-    int prev_st = get_stone(board, x, y);
-    if (prev_st == 1 || prev_st == stone) {
-      // 隣に石が無いか、自分の石があるなら、ひっくり返せない
-      continue;
-    }
-
-    x += dx;
-    y += dy;
-
-    int i = 1;
-
-    while (0 <= x && x <= 7 && 0 <= y && y <= 7) {
-      int st = get_stone(board, x, y);
-      if (st == 1) {
-        break;
-      } else if (st == stone) {
-        rev_cnt += i;
-        int putx = x - dx;
-        int puty = y - dy;
-        for (int j = 0; j < i; ++j) {
-          put_stone(board, putx, puty, stone);
-          putx = putx - dx;
-          puty = puty - dy;
-        }
-        break;
-      }
-      x += dx;
-      y += dy;
-      ++i;
-    }
-  }
-
-  if (rev_cnt > 0) {
-    put_stone(board, cx, cy, stone);
-  }
-
-  return rev_cnt;
-}
-
-// いずれかに石を置けるなら真を返す
-int has_valid_moves(unsigned int *board, int stone) {
-  int board_next[8];
-  for (int y = 0; y < 8; ++y) {
-    for (int x = 0; x < 8; ++x) {
-      int st = get_stone(board, x, y);
-      if (st != 1) {
-        continue;
-      }
-      for (int i = 0; i < 8; ++i) {
-        board_next[i] = board[i];
-      }
-      if (try_put_stone(board_next, x, y, stone) > 0) {
-        return 1;
-      }
-    }
-  }
-  return 0; // どこにも石を置けない
-}
-
-// もし AI が黒番 => return black=+1, white=-1
-// もし AI が白番 => return black=-1, white=+1
-int st2ev(int stone) {
-  return (ai_turn - 1) * (stone - 1);
-}
-
-// 黒番から見た盤面評価値を計算
-int eval_board(unsigned int *board) {
-  int eval = 0;
-
-  // 四隅
-  eval += st2ev(get_stone(board, 0, 0)) * 3;
-  eval += st2ev(get_stone(board, 7, 0)) * 3;
-  eval += st2ev(get_stone(board, 0, 7)) * 3;
-  eval += st2ev(get_stone(board, 7, 7)) * 3;
-
-  // 辺
-  for (int i = 1; i < 7; ++i) {
-    eval += st2ev(get_stone(board, i, 0)) * 2;
-    eval += st2ev(get_stone(board, i, 7)) * 2;
-    eval += st2ev(get_stone(board, 0, i)) * 2;
-    eval += st2ev(get_stone(board, 7, i)) * 2;
-  }
-
-  // その他
-  for (int y = 1; y < 7; ++y) {
-    for (int x = 1; x < 7; ++x) {
-      eval += st2ev(get_stone(board, x, y));
-    }
-  }
-
-  return eval;
-}
-
-// (x, y) に打った場合の評価値を計算
-// depth: 探索深さ。あとどれだけ深く探索するか。
-//        0なら、その手を打った際の評価値をそのまま返す。
-int eval_move(unsigned int *board, int x, int y, int stone, int depth) {
-  //fprintf(stderr, "eval_move: %d,%d stone=%d depth=%d\n", x, y, stone, depth);
-
-  if (depth <= 0) {
-    int board_next[8];
-    for (int i = 0; i < 8; ++i) {
-      board_next[i] = board[i];
-    }
-    int rev_cnt = try_put_stone(board_next, x, y, stone);
-    if (rev_cnt <= 0) {
-      return -30000;
-    }
-    int ev = eval_board(board_next);
-    //fprintf(stderr, "eval_move(%d,%d,stone=%d): eval_board -> %d\n", x, y, stone, ev);
-    return ev;
-  } else { // depth > 0
-    int board_next[8];
-    for (int i = 0; i < 8; ++i) {
-      board_next[i] = board[i];
-    }
-    int rev_cnt = try_put_stone(board_next, x, y, stone);
-    if (rev_cnt <= 0) {
-      // ここは石を置けない場所だった
-      return -30000;
-    }
-
-    int board_nn[8];
-
-    // 相手のターン
-    int max_ev = -30000;
-    int min_ev = 30000;
-    for (int oy = 0; oy < 8; ++oy) {
-      for (int ox = 0; ox < 8; ++ox) {
-        for (int i = 0; i < 8; ++i) {
-          board_nn[i] = board_next[i];
-        }
-        int ev = eval_move(board_nn, ox, oy, 2 - stone, depth - 1);
-        if (ev == -30000) {
-          continue;
-        }
-        if (max_ev < ev) {
-          max_ev = ev;
-        }
-        if (min_ev > ev) {
-          min_ev = ev;
-        }
-      }
-    }
-
-    if (max_ev == -30000) {
-      // 自分は石を置けるが相手が石を置けない
-      // そういうときは、現状のボードの評価値を返す
-      return eval_board(board_next);
-      // バグあり。AIが白か黒かによって打つ手が変わっちゃう
-    }
-
-    if (stone == ai_turn && ai_turn == 0) {
-      // AI の手番の評価、かつ AI が黒石
-      // 相手=白 は評価値が最低になるように打つと考える
-      return min_ev;
-    } else {
-      return max_ev;
-    }
   }
 }
 
@@ -361,39 +166,17 @@ void save_kifu(unsigned char *kifu, unsigned int len) {
 int proc_ai() {
   timer_cnt = 10000; // 思考時間を計るためのタイマ初期値
 
-  unsigned int board_ai[8];
-  int max_ev = -30000;
-  int max_x;
-  int max_y;
-
-  for (int y = 0; y < 8; ++y) {
-    for (int x = 0; x < 8; ++x) {
-      int st = get_stone(board, x, y);
-      if (st != 1) {
-        continue;
-      }
-      for (int i = 0; i < 8; ++i) {
-        board_ai[i] = board[i];
-      }
-      int ev = eval_move(board_ai, x, y, turn, 1);
-      if (max_ev < ev) {
-        //fprintf(stderr, "eval_move (max renewed): %d,%d -> %d\n", x, y, ev);
-        max_ev = ev;
-        max_x = x;
-        max_y = y;
-      }
-    }
-  }
+  int move = choose_ai_move(board);
 
   char s[8];
   int passed = 0;
-  if (max_ev == -30000) {
+  if (move < 0) {
     // どこにも石を置けない
     sys_put_string("AI passed\n", -1);
     passed = 1;
   } else {
-    ai_lastx = max_x;
-    ai_lasty = max_y;
+    ai_lastx = move & 7;
+    ai_lasty = move >> 3;
 
     try_put_stone(board, ai_lastx, ai_lasty, turn);
     kifu[kifu_len++] = (ai_lastx << 4) | ai_lasty;

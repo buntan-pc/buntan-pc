@@ -35,3 +35,5 @@ buntan_emu.o: buntan_emu.c Makefile
 .PHONY: clean
 clean:
 	rm -f *.s *.exe *.pmem.hex *.dmem.hex *.map
+
+othello.s: othello_ai.h
