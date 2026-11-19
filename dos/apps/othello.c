@@ -178,7 +178,7 @@ int proc_ai() {
     ai_lastx = move & 7;
     ai_lasty = move >> 3;
 
-    try_put_stone(board, ai_lastx, ai_lasty, turn);
+    put_stone(board, ai_lastx, ai_lasty, turn);
     kifu[kifu_len++] = (ai_lastx << 4) | ai_lasty;
 
     sys_put_string("AI's move: ", -1);
@@ -215,7 +215,7 @@ int has_valid_moves(unsigned int *board, int stone) {
       for (int i = 0; i < 8; ++i) {
         board_next[i] = board[i];
       }
-      if (try_put_stone(board_next, x, y, stone) > 0) {
+      if (put_stone(board_next, x, y, stone)) {
         return 1;
       }
     }
@@ -271,7 +271,7 @@ int proc_human() {
       if (get_stone(board, cx, cy) != 1) {
         sys_put_string("cannot put a stone\n", -1);
       } else {
-        if (try_put_stone(board, cx, cy, turn) > 0) {
+        if (put_stone(board, cx, cy, turn)) {
           kifu[kifu_len++] = (cx << 4) | cy;
           return 0;
         } else {

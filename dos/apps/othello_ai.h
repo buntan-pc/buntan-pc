@@ -4,13 +4,14 @@ int get_stone(unsigned int *board, int x, int y) {
   return (board[y] >> 2*x) & 3;
 }
 
-void put_stone(unsigned int *board, int x, int y, int stone) {
+void set_stone(unsigned int *board, int x, int y, int stone) {
   board[y] = (board[y] & ~(3 << 2*x)) | (stone << 2*x);
 }
 
-int try_put_stone(unsigned int *board, int cx, int cy, int stone) {
+// 指定された場所に石を置く。置ければ 1 を返し、置けない場所なら 0 を返す。
+int put_stone(unsigned int *board, int cx, int cy, int stone) {
   if (get_stone(board, cx, cy) != 1) {
-    return -1;
+    return 0;
   }
 
   int rev_cnt = 0;
@@ -53,7 +54,7 @@ int try_put_stone(unsigned int *board, int cx, int cy, int stone) {
         int putx = x - dx;
         int puty = y - dy;
         for (int j = 0; j < i; ++j) {
-          put_stone(board, putx, puty, stone);
+          set_stone(board, putx, puty, stone);
           putx = putx - dx;
           puty = puty - dy;
         }
@@ -66,10 +67,11 @@ int try_put_stone(unsigned int *board, int cx, int cy, int stone) {
   }
 
   if (rev_cnt > 0) {
-    put_stone(board, cx, cy, stone);
+    set_stone(board, cx, cy, stone);
+    return 1;
   }
 
-  return rev_cnt;
+  return 0;
 }
 
 // もし AI が黒番 => return black=+1, white=-1
@@ -129,8 +131,7 @@ int eval_board_rec(unsigned int *board, int stone, int depth) {
         for (int i = 0; i < 8; ++i) {
           board_next[i] = board[i];
         }
-        int rev_cnt = try_put_stone(board_next, ox, oy, os);
-        if (rev_cnt <= 0) {
+        if (put_stone(board_next, ox, oy, os) == 0) {
           // ここは石を置けない場所だった
           continue;
         }
@@ -180,8 +181,7 @@ int choose_ai_move(unsigned int *board) {
       for (int i = 0; i < 8; ++i) {
         board_ai[i] = board[i];
       }
-      int rev_cnt = try_put_stone(board_ai, x, y, ai_turn);
-      if (rev_cnt <= 0) {
+      if (put_stone(board_ai, x, y, ai_turn) == 0) {
         // ここは石を置けない場所だった
         continue;
       }
