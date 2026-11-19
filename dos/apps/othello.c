@@ -203,6 +203,26 @@ int proc_ai() {
   return passed;
 }
 
+// いずれかに石を置けるなら真を返す
+int has_valid_moves(unsigned int *board, int stone) {
+  unsigned int board_next[8];
+  for (int y = 0; y < 8; ++y) {
+    for (int x = 0; x < 8; ++x) {
+      int st = get_stone(board, x, y);
+      if (st != 1) {
+        continue;
+      }
+      for (int i = 0; i < 8; ++i) {
+        board_next[i] = board[i];
+      }
+      if (try_put_stone(board_next, x, y, stone) > 0) {
+        return 1;
+      }
+    }
+  }
+  return 0; // どこにも石を置けない
+}
+
 // -1: プログラム終了
 //  0: 石を置いた
 //  1: パスした

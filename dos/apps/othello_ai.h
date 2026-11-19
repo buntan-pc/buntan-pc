@@ -72,26 +72,6 @@ int try_put_stone(unsigned int *board, int cx, int cy, int stone) {
   return rev_cnt;
 }
 
-// いずれかに石を置けるなら真を返す
-int has_valid_moves(unsigned int *board, int stone) {
-  unsigned int board_next[8];
-  for (int y = 0; y < 8; ++y) {
-    for (int x = 0; x < 8; ++x) {
-      int st = get_stone(board, x, y);
-      if (st != 1) {
-        continue;
-      }
-      for (int i = 0; i < 8; ++i) {
-        board_next[i] = board[i];
-      }
-      if (try_put_stone(board_next, x, y, stone) > 0) {
-        return 1;
-      }
-    }
-  }
-  return 0; // どこにも石を置けない
-}
-
 // もし AI が黒番 => return black=+1, white=-1
 // もし AI が白番 => return black=-1, white=+1
 int st2ev(int stone) {
