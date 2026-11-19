@@ -102,8 +102,11 @@ struct Node *NewNodeBinOp(enum NodeKind kind, struct Token *op,
                           struct Node *lhs, struct Node *rhs);
 struct Node *Program(struct ParseContext *ctx);
 struct Node *ExternalDeclaration(struct ParseContext *ctx);
+struct Node *FunctionDeclaration(struct ParseContext *ctx,
+                                 struct Node *tspec, struct Token *id);
 struct Node *FunctionDefinition(struct ParseContext *ctx,
-                                struct Node *tspec, struct Token *id);
+                                struct Node *tspec, struct Token *id,
+                                struct Node *params);
 struct Node *VariableDefinition(struct ParseContext *ctx,
                                 struct Node *tspec, struct Token *id);
 struct Node *Block(struct ParseContext *ctx);

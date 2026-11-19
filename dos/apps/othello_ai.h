@@ -167,31 +167,77 @@ int eval_board_rec(unsigned int *board, int stone, int depth) {
   }
 }
 
-// 打ち手を y * 8 + x で返す。合法手が無ければ -1。
-int choose_ai_move(unsigned int *board) {
-  unsigned int board_ai[8];
+int score_min(unsigned int *board, int depth);
+
+// 評価値が最大となる手を打ったときの評価値を返す
+// move: 評価値が最大となる手
+int score_max(unsigned int *board, int depth, int *move) {
+  if (depth <= 0) {
+    return eval_board(board);
+  }
+
+  unsigned int board_next[8];
   int max_ev = -30000;
-  int move = -1;
+  int mov = -1;
+  for (int i = 0; i < 8; ++i) {
+    board_next[i] = board[i];
+  }
 
   for (int y = 0; y < 8; ++y) {
     for (int x = 0; x < 8; ++x) {
-      if (get_stone(board, x, y) != 1) {
-        continue;
-      }
-      for (int i = 0; i < 8; ++i) {
-        board_ai[i] = board[i];
-      }
-      if (put_stone(board_ai, x, y, ai_turn) == 0) {
+      if (put_stone(board_next, x, y, ai_turn) == 0) {
         // ここは石を置けない場所だった
         continue;
       }
-      int ev = eval_board_rec(board_ai, ai_turn, 1);
+      int ev = score_min(board_next, depth - 1);
       if (max_ev < ev) {
-        //fprintf(stderr, "eval_board_rec (max renewed): %d,%d -> %d\n", x, y, ev);
         max_ev = ev;
-        move = y * 8 + x;
+        mov = y * 8 + x;
+      }
+      for (int i = 0; i < 8; ++i) {
+        board_next[i] = board[i];
       }
     }
   }
+  if (move) {
+    *move = mov;
+  }
+  return max_ev;
+}
+
+// 評価値が最小となる手を打ったときの評価値を返す
+int score_min(unsigned int *board, int depth) {
+  if (depth <= 0) {
+    return eval_board(board);
+  }
+
+  unsigned int board_next[8];
+  int min_ev = 30000;
+  for (int i = 0; i < 8; ++i) {
+    board_next[i] = board[i];
+  }
+
+  for (int y = 0; y < 8; ++y) {
+    for (int x = 0; x < 8; ++x) {
+      if (put_stone(board_next, x, y, 2 - ai_turn) == 0) {
+        // ここは石を置けない場所だった
+        continue;
+      }
+      int ev = score_max(board_next, depth - 1, 0);
+      if (ev < min_ev) {
+        min_ev = ev;
+      }
+      for (int i = 0; i < 8; ++i) {
+        board_next[i] = board[i];
+      }
+    }
+  }
+  return min_ev;
+}
+
+// 打ち手を y * 8 + x で返す。合法手が無ければ -1。
+int choose_ai_move(unsigned int *board) {
+  int move;
+  score_max(board, 2, &move);
   return move;
 }

@@ -101,14 +101,28 @@ struct Node *ExternalDeclaration(struct ParseContext *ctx) {
     id = Expect(kTokenId);
   }
   if (Consume('(')) {
-    return FunctionDefinition(ctx, tspec, id);
+    return FunctionDeclaration(ctx, tspec, id);
   } else {
     return VariableDefinition(ctx, tspec, id);
   }
 }
 
+struct Node *FunctionDeclaration(struct ParseContext *ctx,
+                                 struct Node *tspec, struct Token *id) {
+  struct Node *params = ParameterList();
+  Expect(')');
+
+  if (Consume(';')) {
+    // プロトタイプ宣言は無視し、次の external declaration に進む
+    return ExternalDeclaration(ctx);
+  } else {
+    return FunctionDefinition(ctx, tspec, id, params);
+  }
+}
+
 struct Node *FunctionDefinition(struct ParseContext *ctx,
-                                struct Node *tspec, struct Token *id) {
+                                struct Node *tspec, struct Token *id,
+                                struct Node *params) {
   struct Node *func_def;
   if (ctx->pass == kPPMain) {
     struct Symbol *func_sym = FindSymbol(ctx->scope, id);
@@ -130,9 +144,6 @@ struct Node *FunctionDefinition(struct ParseContext *ctx,
 
   ctx->scope = EnterScope(ctx->scope);
   func_def->scope = ctx->scope;
-
-  struct Node *params = ParameterList();
-  Expect(')');
   for (struct Node *param = params; param; param = param->next) {
     if (param->token->kind == kTokenEllipsis) {
       break;
