@@ -17,7 +17,7 @@
 ./ucc/profile foo.c func_name       # 指定した関数を計測
 ./ucc/profile -v foo.c              # 各コマンドとその全出力も表示
 ./ucc/profile ucc/benchmarks/fib.c fib
-./ucc/profile ucc/benchmarks/othello.c
+./ucc/profile ucc/benchmarks/othello/othello.c
 ```
 
 必要なコンパイラ・アセンブラ・シミュレータを Make でビルドした後、
@@ -149,7 +149,7 @@ make -C ucc benchmark            # 同じ操作
 ```json
 [
   {"source": "fib.c", "function": "fib"},
-  {"source": "othello.c", "function": "buntan_main"}
+  {"source": "othello/othello.c", "function": "buntan_main"}
 ]
 ```
 
@@ -158,6 +158,10 @@ make -C ucc benchmark            # 同じ操作
 変更検出の対象にします。未追跡のソースも含め、ファイルの追加・削除も検出します。
 ドキュメント、テスト、生成物、履歴ファイル自体の更新では再計測しません。
 対象パスの定義は `ucc/benchmark` の `watched()` にあります。
+
+オセロのソースと共通ヘッダは `dos/apps/` へのシンボリックリンクです。
+計測時は `ucc/benchmarks/othello/` にある `syscall.h` で入力を再現し、
+`mmio.h` のタイマ変数を使います。リンク先のソースやヘッダを変更すると再計測します。
 
 結果は `ucc/benchmarks/profile-history.json` に記録します。
 実行命令数・サイクル数に加え、静的命令数を `static_instructions` として保存します。

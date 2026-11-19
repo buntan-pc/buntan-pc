@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -13,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HISTORY = "ucc/benchmarks/profile-history.json"
 TARGETS = "ucc/benchmarks/targets.json"
 CACHE = "ucc/benchmarks/.profile/benchmark-state.json"
+OTHELLO_INPUTS = {"dos/apps/othello.c", "dos/apps/othello_ai.h", "dos/apps/printf.h"}
 
 
 def git(root, *args):
@@ -30,6 +32,8 @@ def watched(name):
         return path.suffix in (".c", ".h") or path.name in ("Makefile", "profile", "benchmark")
     if name.startswith("ucc/benchmarks/"):
         return path.suffix in (".c", ".h") or name == TARGETS
+    if name in OTHELLO_INPUTS:
+        return True
     if path.parent.as_posix() == "cpu":
         return ((path.suffix == ".sv" and not path.stem.endswith("_tb"))
                 or path.name in ("insn_names.def", "gen_insn_names.py", "Makefile"))
@@ -51,8 +55,13 @@ def fingerprint(root, commit=None):
             exists = b"1"
         else:
             path = root / name
-            exists = b"1" if path.is_file() else b"0"
-            content = path.read_bytes() if path.is_file() else b""
+            if path.is_symlink():
+                # Git stores the link itself. The DOS targets are watched separately.
+                exists = b"1"
+                content = os.fsencode(os.readlink(path))
+            else:
+                exists = b"1" if path.is_file() else b"0"
+                content = path.read_bytes() if path.is_file() else b""
         for part in (name.encode(), exists, content):
             digest.update(len(part).to_bytes(8, "big"))
             digest.update(part)

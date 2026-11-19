@@ -1,4 +1,4 @@
 [
   {"source": "fib.c", "function": "fib"},
-  {"source": "othello.c", "function": "buntan_main"}
+  {"source": "othello/othello.c", "function": "buntan_main"}
 ]

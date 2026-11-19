@@ -134,6 +134,33 @@ int buntan_main() { return fib(); }
         static = len((self.root / "ucc/benchmarks/.profile/program.pmem.hex").read_text().split())
         self.assertEqual([row["static_instructions"] for row in results], [static, static])
 
+    def test_linked_source_uses_local_headers_and_remeasures_shared_header(self):
+        self.write("dos/apps/othello.c", '#include "syscall.h"\n#include "othello_ai.h"\n'
+                   "int buntan_main() { return fib(); }\n")
+        header = "dos/apps/othello_ai.h"
+        self.write(header, "int fib() {\n"
+                   "  int sum = 0;\n"
+                   "  for (int i = 0; i < 3; ++i) sum += i;\n"
+                   "  return sum + offset();\n"
+                   "}\n")
+        self.write("ucc/benchmarks/othello/syscall.h", "int offset() { return 1; }\n")
+        directory = self.root / "ucc/benchmarks/othello"
+        for name in ("othello.c", "othello_ai.h"):
+            (directory / name).symlink_to(f"../../../dos/apps/{name}")
+        self.write(API["TARGETS"], json.dumps([
+            {"source": "othello/othello.c", "function": "buntan_main"}
+        ]))
+        self.run_tool()
+        original = self.history()["HEAD"]["results"][0]["instructions"]
+
+        self.commit("Measure linked benchmark")
+        (self.root / CACHE).unlink()
+        self.assertIn("Skipped", self.run_tool()[0])
+
+        self.write(header, "int fib() { return 4; }\n")
+        self.run_tool()
+        self.assertLess(self.history()["HEAD"]["results"][0]["instructions"], original)
+
     def test_static_only_change_and_legacy_history(self):
         self.run_tool()
         history = self.history()

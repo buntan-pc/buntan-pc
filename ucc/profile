@@ -67,7 +67,8 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.max_cycles <= 2**64 - 1:
         parser.error("--max-cycles must be between 1 and 18446744073709551615")
-    source = args.source.resolve()
+    # Keep the source link so quoted includes use the benchmark directory.
+    source = args.source.parent.resolve() / args.source.name
     if source.suffix != ".c" or not source.is_file():
         parser.error(f"not a C source file: {source}")
     if not args.function:
