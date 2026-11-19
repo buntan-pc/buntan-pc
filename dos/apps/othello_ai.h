@@ -126,36 +126,20 @@ int eval_board(unsigned int *board) {
   return eval;
 }
 
-// (x, y) に打った場合の評価値を計算
+// depth だけ先読み有りで現在の盤面の評価値を計算
+// stone: 最後に打った手番
 // depth: 探索深さ。あとどれだけ深く探索するか。
 //        0なら、その手を打った際の評価値をそのまま返す。
-int eval_move(unsigned int *board, int x, int y, int stone, int depth) {
-  //fprintf(stderr, "eval_move: %d,%d stone=%d depth=%d\n", x, y, stone, depth);
+int eval_board_rec(unsigned int *board, int stone, int depth) {
+  //fprintf(stderr, "eval_board_rec: %d,%d stone=%d depth=%d\n", x, y, stone, depth);
 
   if (depth <= 0) {
-    unsigned int board_next[8];
-    for (int i = 0; i < 8; ++i) {
-      board_next[i] = board[i];
-    }
-    int rev_cnt = try_put_stone(board_next, x, y, stone);
-    if (rev_cnt <= 0) {
-      return -30000;
-    }
-    int ev = eval_board(board_next);
-    //fprintf(stderr, "eval_move(%d,%d,stone=%d): eval_board -> %d\n", x, y, stone, ev);
+    int ev = eval_board(board);
+    //fprintf(stderr, "eval_board_rec(%d,%d,stone=%d): eval_board -> %d\n", x, y, stone, ev);
     return ev;
   } else { // depth > 0
     unsigned int board_next[8];
-    for (int i = 0; i < 8; ++i) {
-      board_next[i] = board[i];
-    }
-    int rev_cnt = try_put_stone(board_next, x, y, stone);
-    if (rev_cnt <= 0) {
-      // ここは石を置けない場所だった
-      return -30000;
-    }
-
-    unsigned int board_nn[8];
+    int os = 2 - stone; // opponent's stone
 
     // 相手のターン
     int max_ev = -30000;
@@ -163,9 +147,14 @@ int eval_move(unsigned int *board, int x, int y, int stone, int depth) {
     for (int oy = 0; oy < 8; ++oy) {
       for (int ox = 0; ox < 8; ++ox) {
         for (int i = 0; i < 8; ++i) {
-          board_nn[i] = board_next[i];
+          board_next[i] = board[i];
         }
-        int ev = eval_move(board_nn, ox, oy, 2 - stone, depth - 1);
+        int rev_cnt = try_put_stone(board_next, ox, oy, os);
+        if (rev_cnt <= 0) {
+          // ここは石を置けない場所だった
+          continue;
+        }
+        int ev = eval_board_rec(board_next, os, depth - 1);
         if (ev == -30000) {
           continue;
         }
@@ -211,9 +200,14 @@ int choose_ai_move(unsigned int *board) {
       for (int i = 0; i < 8; ++i) {
         board_ai[i] = board[i];
       }
-      int ev = eval_move(board_ai, x, y, ai_turn, 1);
+      int rev_cnt = try_put_stone(board_ai, x, y, ai_turn);
+      if (rev_cnt <= 0) {
+        // ここは石を置けない場所だった
+        continue;
+      }
+      int ev = eval_board_rec(board_ai, ai_turn, 1);
       if (max_ev < ev) {
-        //fprintf(stderr, "eval_move (max renewed): %d,%d -> %d\n", x, y, ev);
+        //fprintf(stderr, "eval_board_rec (max renewed): %d,%d -> %d\n", x, y, ev);
         max_ev = ev;
         move = y * 8 + x;
       }

@@ -90,9 +90,13 @@ int buntan_main() { return fib(); }
         self.optimize()
         self.run_tool()
         history = self.history()
+        current = history["HEAD"]["results"][0]
         self.assertEqual(history[measured], original)
-        self.assertLess(history["HEAD"]["results"][0]["instructions"], original[0]["instructions"])
-        self.assertLess(history["HEAD"]["results"][0]["static_instructions"], original[0]["static_instructions"])
+        self.assertLess(current["instructions"], original[0]["instructions"])
+        self.assertLess(current["static_instructions"], original[0]["static_instructions"])
+        output, _ = self.run_tool()
+        self.assertIn("Skipped", output)
+        self.assertIn(f"{current['clock_cycles'] - original[0]['clock_cycles']:+d}", output)
 
     def test_lookup_and_changes_only_log(self):
         self.run_tool()

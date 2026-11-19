@@ -250,7 +250,7 @@ def record(root, force=False, max_cycles=10_000_000):
     has_static = current is not None and all("static_instructions" in row for row in current)
     if not force and has_static and (cached or committed):
         print("Skipped: benchmark inputs unchanged.")
-        print_results(current)
+        print_results(current, previous)
         return
     results = [measure(root, target, max_cycles) for target in entries]
     if inputs != fingerprint(root):
