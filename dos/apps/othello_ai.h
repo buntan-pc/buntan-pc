@@ -202,7 +202,10 @@ int score_max(unsigned int *board, int depth, int *move) {
   if (move) {
     *move = mov;
   }
-  return max_ev;
+  if (mov >= 0) {
+    return max_ev;
+  }
+  return eval_board(board);
 }
 
 // 評価値が最小となる手を打ったときの評価値を返す
@@ -232,12 +235,15 @@ int score_min(unsigned int *board, int depth) {
       }
     }
   }
-  return min_ev;
+  if (min_ev < 30000) {
+    return min_ev;
+  }
+  return eval_board(board);
 }
 
 // 打ち手を y * 8 + x で返す。合法手が無ければ -1。
 int choose_ai_move(unsigned int *board) {
   int move;
-  score_max(board, 2, &move);
+  score_max(board, 4, &move);
   return move;
 }

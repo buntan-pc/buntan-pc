@@ -25,7 +25,7 @@ all: $(EXES) Makefile
 buntan_emu.o: buntan_emu.c Makefile
 	$(CC_LINUX) -g -mx32 -c -DDEF_MAIN -o $@ $<
 
-%.elf: %.c buntan_emu.o Makefile
+%.elf: %.c %.s buntan_emu.o Makefile
 	$(CC_LINUX) -g -mx32 -c \
 		-Wno-int-conversion -Wno-incompatible-pointer-types -Wno-attributes \
 		-include stdarg.h -include buntan_emu.h \
