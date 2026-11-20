@@ -92,18 +92,26 @@ int board_score_table[16] = {
 int eval_board(unsigned int *board, int nstone) {
   int eval = 0;
 
-  for (int y = 0; y < 8; ++y) {
-    for (int x = 0; x < 8; ++x) {
-      int ytable = y;
-      if (ytable >= 4) {
-        ytable = 7 - ytable;
+  if (nstone < 60) { // 序盤～中盤
+    for (int y = 0; y < 8; ++y) {
+      for (int x = 0; x < 8; ++x) {
+        int ytable = y;
+        if (ytable >= 4) {
+          ytable = 7 - ytable;
+        }
+        int xtable = x;
+        if (xtable >= 4) {
+          xtable = 7 - xtable;
+        }
+        int ev = board_score_table[4*ytable + xtable];
+        eval += st2ev(get_stone(board, x, y)) * ev;
       }
-      int xtable = x;
-      if (xtable >= 4) {
-        xtable = 7 - xtable;
+    }
+  } else { // 終盤
+    for (int y = 0; y < 8; ++y) {
+      for (int x = 0; x < 8; ++x) {
+        eval += st2ev(get_stone(board, x, y));
       }
-      int ev = board_score_table[4*ytable + xtable];
-      eval += st2ev(get_stone(board, x, y)) * ev;
     }
   }
 
