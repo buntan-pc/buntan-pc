@@ -167,11 +167,12 @@ int eval_board_rec(unsigned int *board, int stone, int depth) {
   }
 }
 
-int score_min(unsigned int *board, int depth);
+int score_min(unsigned int *board, int depth, int max_ev);
 
 // 評価値が最大となる手を打ったときの評価値を返す
+// min_ev: 現時点で見つかっている評価値の最小（αβの足切り用）
 // move: 評価値が最大となる手
-int score_max(unsigned int *board, int depth, int *move) {
+int score_max(unsigned int *board, int depth, int min_ev, int *move) {
   if (depth <= 0) {
     return eval_board(board);
   }
@@ -189,7 +190,10 @@ int score_max(unsigned int *board, int depth, int *move) {
         // ここは石を置けない場所だった
         continue;
       }
-      int ev = score_min(board_next, depth - 1);
+      int ev = score_min(board_next, depth - 1, max_ev);
+      if (min_ev <= ev) {
+        return ev;
+      }
       if (max_ev < ev) {
         max_ev = ev;
         mov = y * 8 + x;
@@ -209,7 +213,8 @@ int score_max(unsigned int *board, int depth, int *move) {
 }
 
 // 評価値が最小となる手を打ったときの評価値を返す
-int score_min(unsigned int *board, int depth) {
+// max_ev: 現時点で見つかっている評価値の最大（αβの足切り用）
+int score_min(unsigned int *board, int depth, int max_ev) {
   if (depth <= 0) {
     return eval_board(board);
   }
@@ -226,7 +231,10 @@ int score_min(unsigned int *board, int depth) {
         // ここは石を置けない場所だった
         continue;
       }
-      int ev = score_max(board_next, depth - 1, 0);
+      int ev = score_max(board_next, depth - 1, min_ev, 0);
+      if (ev <= max_ev) {
+        return ev;
+      }
       if (ev < min_ev) {
         min_ev = ev;
       }
@@ -244,6 +252,6 @@ int score_min(unsigned int *board, int depth) {
 // 打ち手を y * 8 + x で返す。合法手が無ければ -1。
 int choose_ai_move(unsigned int *board) {
   int move;
-  score_max(board, 4, &move);
+  score_max(board, 4, 30000, &move);
   return move;
 }
