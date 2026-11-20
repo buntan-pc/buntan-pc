@@ -163,10 +163,10 @@ void save_kifu(unsigned char *kifu, unsigned int len) {
 
 // 0: 石を置いた
 // 1: パスした
-int proc_ai() {
+int proc_ai(int nstone) {
   timer_cnt = 10000; // 思考時間を計るためのタイマ初期値
 
-  int move = choose_ai_move(board);
+  int move = choose_ai_move(board, nstone);
 
   char s[8];
   int passed = 0;
@@ -320,6 +320,7 @@ int buntan_main(int *info) {
 
   int nb = 0;
   int nw = 0;
+  int nstone = 4; // 現在盤面に置かれている石の数
   int stop_game = 0;
   int ai_passed = 0;
   int human_passed = 0;
@@ -329,11 +330,17 @@ int buntan_main(int *info) {
       for (int i = 0; i < 8; ++i) {
         board_prev[i] = board[i];
       }
-      ai_passed = proc_ai();
+      ai_passed = proc_ai(nstone);
+      if (!ai_passed) {
+        ++nstone;
+      }
     } else {
       human_passed = proc_human();
       if (human_passed == -1) {
         stop_game = 1;
+      }
+      if (!human_passed) {
+        ++nstone;
       }
     }
 

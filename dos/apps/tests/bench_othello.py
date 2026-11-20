@@ -6,6 +6,7 @@ import ctypes
 import os
 from pathlib import Path
 import random
+import re
 import shlex
 import subprocess
 import tempfile
@@ -90,12 +91,22 @@ def build_ai(source, library):
     engine = ctypes.CDLL(str(library))
     ai_turn = ctypes.c_int.in_dll(engine, "ai_turn")
     choose_ai_move = engine.choose_ai_move
+    # Saved headers can predate the stone-count argument.
+    signature = re.search(r"\bint\s+choose_ai_move\s*\(([^)]*)\)\s*\{",
+                          source.read_text())
+    if signature is None:
+        raise ValueError(f"Cannot determine choose_ai_move arguments in {source}")
+    takes_stone_count = "," in signature[1]
     choose_ai_move.argtypes = [ctypes.POINTER(ctypes.c_uint)]
+    if takes_stone_count:
+        choose_ai_move.argtypes.append(ctypes.c_int)
     choose_ai_move.restype = ctypes.c_int
 
     def move(board, _moves):
         rows = BOARD_ROWS(*(sum(board[y * 8 + x] << (2 * x) for x in range(8))
                             for y in range(8)))
+        if takes_stone_count:
+            return choose_ai_move(rows, len(board) - board.count(EMPTY))
         return choose_ai_move(rows)
 
     def start_game(color):

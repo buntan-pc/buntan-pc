@@ -1,4 +1,20 @@
 {
+  "3be19f6b0ddc7e924b3d4903c7424d74d87b3912": [
+    {
+      "clock_cycles": 764,
+      "function": "fib",
+      "instructions": 191,
+      "source": "fib.c",
+      "static_instructions": 26
+    },
+    {
+      "clock_cycles": 1942860,
+      "function": "buntan_main",
+      "instructions": 485715,
+      "source": "othello/othello.c",
+      "static_instructions": 3589
+    }
+  ],
   "3c63719a6c4bc7317410d1ea351f086135cc522a": [
     {
       "clock_cycles": 764,
@@ -64,7 +80,7 @@
     }
   ],
   "HEAD": {
-    "base_commit": "65b1aae3004f902c3f21be191a8a2a0cbe316b4e",
+    "base_commit": "3be19f6b0ddc7e924b3d4903c7424d74d87b3912",
     "results": [
       {
         "clock_cycles": 764,
@@ -74,11 +90,11 @@
         "static_instructions": 26
       },
       {
-        "clock_cycles": 1942860,
+        "clock_cycles": 1590076,
         "function": "buntan_main",
-        "instructions": 485715,
+        "instructions": 397519,
         "source": "othello/othello.c",
-        "static_instructions": 3589
+        "static_instructions": 3480
       }
     ]
   },
