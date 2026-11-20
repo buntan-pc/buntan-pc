@@ -80,119 +80,55 @@ int st2ev(int stone) {
   return (ai_turn - 1) * (stone - 1);
 }
 
-// turnで置ける場所を探す。戻り値は次のstate
-int detect_playable_cell(int state, int cell, int turn, int *nplayable) {
-  if (state == 0) { // 空きマス待ち
-    if (cell == 1) {
-      state = 1;
+// 空きマスと自石の間にある相手石の列を、両向きまとめて数える。
+int count_playable_line(unsigned int *row, int shift, int shift_step,
+                        int row_step, int length, int turn) {
+  int count = 0;
+  int opponent = 2 - turn;
+  int previous = opponent;
+  int has_opponent = 0;
+
+  for (int i = 0; i < length; ++i) {
+    int cell = (row[0] >> shift) & 3;
+    if (cell == opponent) {
+      has_opponent = 1;
+    } else {
+      // 空き (1) と自石 (turn) が相手石の列の両端にあれば打てる。
+      if (has_opponent && previous + cell == turn + 1) {
+        ++count;
+      }
+      previous = cell;
+      has_opponent = 0;
     }
-  } else if (state == 1) { // 相手の石待ち
-    if (cell == 2 - turn) {
-      state = 2;
-    } else if (cell == turn) {
-      state = 0;
-    }
-  } else if (state == 2) { // 自分の石待ち
-    if (cell == turn) {
-      state = 0;
-      ++(*nplayable);
-    } else if (cell == 1) {
-      state = 1;
-    }
+    row += row_step;
+    shift += shift_step;
   }
 
-  return state;
+  return count;
 }
 
-// AIが石を置けるマスの数を数える（近似値）
-int calc_playable_cells(unsigned int *board, int turn) {
-  // state==空きマス待ち:
-  //   空きマス発見: state=相手の石待ち
-  // state==相手の石待ち:
-  //   相手の石発見: state=自分の石待ち
-  //   自分の石発見: state=空きマス待ち
-  // state==自分の石待ち:
-  //   自分の石発見: state=空きマス待ち <put可能>
-  //   空きマス発見: state=相手の石待ち
-
-  int nplayable = 0;
-  int state;
-
+// 石を置けるマスの数を数える（近似値）
+int count_playable_cells(unsigned int *board, int turn) {
+  int count = 0;
   for (int i = 0; i < 8; ++i) {
     // 左から右
-    state = 0;
-    for (int j = 0; j < 8; ++j) {
-      state = detect_playable_cell(state, get_stone(board, j, i), turn, &nplayable);
-    }
-
-    // 右から左
-    state = 0;
-    for (int j = 7; j >= 0; --j) {
-      state = detect_playable_cell(state, get_stone(board, j, i), turn, &nplayable);
-    }
-
+    count += count_playable_line(board + i, 0, 2, 0, 8, turn);
     // 上から下
-    state = 0;
-    for (int j = 0; j < 8; ++j) {
-      state = detect_playable_cell(state, get_stone(board, i, j), turn, &nplayable);
-    }
-
-    // 下から上
-    state = 0;
-    for (int j = 7; j >= 0; --j) {
-      state = detect_playable_cell(state, get_stone(board, i, j), turn, &nplayable);
-    }
-
-    // 左上から右下
-    state = 0;
-    for (int j = 0; j < 8 - i; ++j) {
-      state = detect_playable_cell(state, get_stone(board, j, j + i), turn, &nplayable);
-    }
-    if (i > 0) {
-      state = 0;
-      for (int j = 0; j < 8 - i; ++j) {
-        state = detect_playable_cell(state, get_stone(board, j + i, j), turn, &nplayable);
-      }
-    }
-
-    // 右下から左上
-    state = 0;
-    for (int j = 7; j >= i; --j) {
-      state = detect_playable_cell(state, get_stone(board, j - i, j), turn, &nplayable);
-    }
-    if (i > 0) {
-      state = 0;
-      for (int j = 7; j >= i; --j) {
-        state = detect_playable_cell(state, get_stone(board, j, j - i), turn, &nplayable);
-      }
-    }
-
-    // 右上から左下
-    state = 0;
-    for (int j = 0; j < 8 - i; ++j) {
-      state = detect_playable_cell(state, get_stone(board, 7 - j, j + i), turn, &nplayable);
-    }
-    if (i > 0) {
-      state = 0;
-      for (int j = 0; j < 8 - i; ++j) {
-        state = detect_playable_cell(state, get_stone(board, 7 - j - i, j), turn, &nplayable);
-      }
-    }
-
-    // 左下から右上
-    state = 0;
-    for (int j = 7; j >= i; --j) {
-      state = detect_playable_cell(state, get_stone(board, 7 - j, j - i), turn, &nplayable);
-    }
-    if (i > 0) {
-      state = 0;
-      for (int j = 7; j >= i; --j) {
-        state = detect_playable_cell(state, get_stone(board, 7 - j + i, j), turn, &nplayable);
-      }
-    }
+    count += count_playable_line(board, 2*i, 0, 1, 8, turn);
   }
 
-  return nplayable;
+  // 角から反対側の角へ
+  count += count_playable_line(board, 0, 2, 1, 8, turn);
+  count += count_playable_line(board, 14, -2, 1, 8, turn);
+  for (int i = 1; i <= 5; ++i) {
+    // 左上から右下
+    count += count_playable_line(board + i, 0, 2, 1, 8 - i, turn);
+    count += count_playable_line(board, 2*i, 2, 1, 8 - i, turn);
+    // 右上から左下
+    count += count_playable_line(board + i, 14, -2, 1, 8 - i, turn);
+    count += count_playable_line(board, 14 - 2*i, -2, 1, 8 - i, turn);
+  }
+  return count;
 }
 
 int board_score_table[16] = {
@@ -224,8 +160,8 @@ int eval_board(unsigned int *board, int nstone) {
       }
     }
 
-    eval += 2 * calc_playable_cells(board, ai_turn);
-    eval -= 2 * calc_playable_cells(board, 2 - ai_turn);
+    eval += 2 * count_playable_cells(board, ai_turn);
+    eval -= 2 * count_playable_cells(board, 2 - ai_turn);
   } else {
     // 終盤
     for (int y = 0; y < 8; ++y) {
