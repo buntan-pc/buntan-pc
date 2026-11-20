@@ -252,6 +252,6 @@ int score_min(unsigned int *board, int depth, int max_ev) {
 // 打ち手を y * 8 + x で返す。合法手が無ければ -1。
 int choose_ai_move(unsigned int *board) {
   int move;
-  score_max(board, 4, 30000, &move);
+  score_max(board, 2, 30000, &move);
   return move;
 }
