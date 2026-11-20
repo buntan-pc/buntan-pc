@@ -234,3 +234,4 @@ test_value 08 'int add(int n, ...) { int sum=0; va_list ap; va_start(ap, n); for
 test_value 06 'int f(int a, ...) {va_list ap; va_start(ap, a); {int d=va_arg(ap, int); return d + a;}} int buntan_main() {return f(1, 5);}'
 test_value 33 'int buntan_main() {char *p="1" "2"; char *q="1" "3"; return q[1];}'
 test_compfail 'int f(int *p){*p = 41;} int buntan_main(){int i=0; f(&i); return i+1;}'
+test_value 08 'int buntan_main() {int a=5; for(int i=0;i<2;++i){++a;} for(int i=1;i<2;++i){++a;} return a;}'

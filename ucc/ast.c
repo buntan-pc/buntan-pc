@@ -405,7 +405,10 @@ struct Node *Statement(struct ParseContext *ctx) {
   }
 
   if ((token = Consume(kTokenFor))) {
+    ctx->scope = EnterScope(ctx->scope);
     struct Node *for_ = NewNode(kNodeFor, token);
+    for_->scope = ctx->scope;
+
     Expect('(');
     for_->lhs = InitStatement(ctx);
     for_->cond = Expression(ctx);
@@ -414,6 +417,7 @@ struct Node *Statement(struct ParseContext *ctx) {
     Expect(')');
     for_->rhs = Statement(ctx);
 
+    ctx->scope = ctx->scope->parent;
     return for_;
   }
 
@@ -439,7 +443,6 @@ struct Node *Statement(struct ParseContext *ctx) {
 
   if (cur_token->kind == '{') {
     ctx->scope = EnterScope(ctx->scope);
-    ctx->scope->var_offset = ctx->scope->parent->var_offset;
     struct Node *block = Block(ctx);
     ctx->scope = ctx->scope->parent;
     return block;

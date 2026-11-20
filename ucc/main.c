@@ -1086,6 +1086,7 @@ unsigned Generate(struct GenContext *ctx, struct Node *node, enum ValueClass val
   case kNodeCase:
     break;
   case kNodeFor:
+    ctx->scope = node->scope;
     {
       int label_cond = GenLabel(ctx);
       int label_end = GenLabel(ctx);
@@ -1111,6 +1112,7 @@ unsigned Generate(struct GenContext *ctx, struct Node *node, enum ValueClass val
 
       ctx->jump_labels = old_labels;
     }
+    ctx->scope = node->scope->parent;
     break;
   case kNodeWhile:
     {

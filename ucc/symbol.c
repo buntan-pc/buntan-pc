@@ -43,6 +43,7 @@ struct Symbol *FindSymbolLocal(struct Symbol *head, struct Token *name) {
 struct Scope *EnterScope(struct Scope *current) {
   struct Scope *s = NewGlobalScope(NewSymbol(kSymHead, NULL), 0);
   s->parent = current;
+  s->var_offset = s->parent->var_offset;
   return s;
 }
 

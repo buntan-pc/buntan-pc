@@ -80,6 +80,121 @@ int st2ev(int stone) {
   return (ai_turn - 1) * (stone - 1);
 }
 
+// turnで置ける場所を探す。戻り値は次のstate
+int detect_playable_cell(int state, int cell, int turn, int *nplayable) {
+  if (state == 0) { // 空きマス待ち
+    if (cell == 1) {
+      state = 1;
+    }
+  } else if (state == 1) { // 相手の石待ち
+    if (cell == 2 - turn) {
+      state = 2;
+    } else if (cell == turn) {
+      state = 0;
+    }
+  } else if (state == 2) { // 自分の石待ち
+    if (cell == turn) {
+      state = 0;
+      ++(*nplayable);
+    } else if (cell == 1) {
+      state = 1;
+    }
+  }
+
+  return state;
+}
+
+// AIが石を置けるマスの数を数える（近似値）
+int calc_playable_cells(unsigned int *board, int turn) {
+  // state==空きマス待ち:
+  //   空きマス発見: state=相手の石待ち
+  // state==相手の石待ち:
+  //   相手の石発見: state=自分の石待ち
+  //   自分の石発見: state=空きマス待ち
+  // state==自分の石待ち:
+  //   自分の石発見: state=空きマス待ち <put可能>
+  //   空きマス発見: state=相手の石待ち
+
+  int nplayable = 0;
+  int state;
+
+  for (int i = 0; i < 8; ++i) {
+    // 左から右
+    state = 0;
+    for (int j = 0; j < 8; ++j) {
+      state = detect_playable_cell(state, get_stone(board, j, i), turn, &nplayable);
+    }
+
+    // 右から左
+    state = 0;
+    for (int j = 7; j >= 0; --j) {
+      state = detect_playable_cell(state, get_stone(board, j, i), turn, &nplayable);
+    }
+
+    // 上から下
+    state = 0;
+    for (int j = 0; j < 8; ++j) {
+      state = detect_playable_cell(state, get_stone(board, i, j), turn, &nplayable);
+    }
+
+    // 下から上
+    state = 0;
+    for (int j = 7; j >= 0; --j) {
+      state = detect_playable_cell(state, get_stone(board, i, j), turn, &nplayable);
+    }
+
+    // 左上から右下
+    state = 0;
+    for (int j = 0; j < 8 - i; ++j) {
+      state = detect_playable_cell(state, get_stone(board, j, j + i), turn, &nplayable);
+    }
+    if (i > 0) {
+      state = 0;
+      for (int j = 0; j < 8 - i; ++j) {
+        state = detect_playable_cell(state, get_stone(board, j + i, j), turn, &nplayable);
+      }
+    }
+
+    // 右下から左上
+    state = 0;
+    for (int j = 7; j >= i; --j) {
+      state = detect_playable_cell(state, get_stone(board, j - i, j), turn, &nplayable);
+    }
+    if (i > 0) {
+      state = 0;
+      for (int j = 7; j >= i; --j) {
+        state = detect_playable_cell(state, get_stone(board, j, j - i), turn, &nplayable);
+      }
+    }
+
+    // 右上から左下
+    state = 0;
+    for (int j = 0; j < 8 - i; ++j) {
+      state = detect_playable_cell(state, get_stone(board, 7 - j, j + i), turn, &nplayable);
+    }
+    if (i > 0) {
+      state = 0;
+      for (int j = 0; j < 8 - i; ++j) {
+        state = detect_playable_cell(state, get_stone(board, 7 - j - i, j), turn, &nplayable);
+      }
+    }
+
+    // 左下から右上
+    state = 0;
+    for (int j = 7; j >= i; --j) {
+      state = detect_playable_cell(state, get_stone(board, 7 - j, j - i), turn, &nplayable);
+    }
+    if (i > 0) {
+      state = 0;
+      for (int j = 7; j >= i; --j) {
+        state = detect_playable_cell(state, get_stone(board, 7 - j + i, j), turn, &nplayable);
+      }
+    }
+  }
+
+  return nplayable;
+}
+
 int board_score_table[16] = {
 //  a    b    c    d
   100, -50,  10,   0, // 1
@@ -92,7 +207,8 @@ int board_score_table[16] = {
 int eval_board(unsigned int *board, int nstone) {
   int eval = 0;
 
-  if (nstone < 60) { // 序盤～中盤
+  if (nstone < 60) {
+    // 序盤～中盤
     for (int y = 0; y < 8; ++y) {
       for (int x = 0; x < 8; ++x) {
         int ytable = y;
@@ -107,7 +223,11 @@ int eval_board(unsigned int *board, int nstone) {
         eval += st2ev(get_stone(board, x, y)) * ev;
       }
     }
-  } else { // 終盤
+
+    eval += 2 * calc_playable_cells(board, ai_turn);
+    eval -= 2 * calc_playable_cells(board, 2 - ai_turn);
+  } else {
+    // 終盤
     for (int y = 0; y < 8; ++y) {
       for (int x = 0; x < 8; ++x) {
         eval += st2ev(get_stone(board, x, y));
