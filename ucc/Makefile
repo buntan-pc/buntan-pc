@@ -1,4 +1,4 @@
-OBJS   = main.o ast.o insn.o symbol.o token.o type.o opt.o
+OBJS   = main.o ast.o insn.o symbol.o token.o type.o opt.o preproc.o
 CFLAGS = -Wall -Wextra -O0 -g
 
 .PHONY: all

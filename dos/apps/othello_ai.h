@@ -1,4 +1,5 @@
 int ai_turn = 2;
+int ai_limit_ms = 200;
 
 int get_stone(unsigned int *board, int x, int y) {
   return (board[y] >> 2*x) & 3;

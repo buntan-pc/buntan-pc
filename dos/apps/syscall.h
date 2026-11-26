@@ -55,3 +55,7 @@ int sys_getc() {
 int sys_getc_nonblock() {
   return syscall(10, 0);
 }
+
+int sys_s2int(char *s) {
+  return syscall(11, s);
+}

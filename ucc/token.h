@@ -64,3 +64,5 @@ struct Token *Consume(int kind);
 struct Token *Expect(int kind);
 char DecodeEscape(char *s, int *i);
 int DecodeStringLiteral(char *buf, int size, struct Token *tok);
+
+void Locate(const char *p); // main.c

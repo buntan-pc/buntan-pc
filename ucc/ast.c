@@ -14,8 +14,6 @@
 
 struct Type *TYPE_INT;
 
-void Locate(char *p);
-
 struct Node *NewNode(enum NodeKind kind, struct Token *token) {
   static int last_index = 0;
   struct Node *n = malloc(sizeof(struct Node));

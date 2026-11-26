@@ -9,8 +9,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-void Locate(char *p);
-
 static int IsIdHead(int c) {
   return isalpha(c) || c == '_';
 }

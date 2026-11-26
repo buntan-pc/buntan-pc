@@ -7,8 +7,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-void Locate(char *p);
-
 struct Symbol *NewSymbol(enum SymbolKind kind, struct Token *name) {
   struct Symbol *s = malloc(sizeof(struct Symbol));
   s->kind = kind;

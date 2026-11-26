@@ -305,6 +305,9 @@ int buntan_main(int *info) {
       ai_turn = 2;
     }
   }
+  if (argc >= 3) {
+    ai_limit_ms = sys_s2int(args[2]);
+  }
 
   for (int i = 0; i < 8; ++i) {
     board[i] = 0x5555;

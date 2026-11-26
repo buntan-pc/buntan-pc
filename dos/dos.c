@@ -210,6 +210,8 @@ int int2dec(int val, char *s, int n) {
   return i;
 }
 
+#include "int2dec.h"
+
 int buntan_printf(char *fmt, ...) {
   int len = 0;
   int c;
@@ -1776,6 +1778,9 @@ int syscall(int funcnum, int *args) {
     break;
   case 10:
     ret = getc(0);
+    break;
+  case 11: // int sys_s2int(char *s)
+    ret = s2int((char*)args);
     break;
   }
   __builtin_set_gp(0x2000);

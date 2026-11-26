@@ -1,3 +1,5 @@
+#include "../../../dos/s2int.h"
+
 // 先頭 0 の数を返す
 int int2hex(int val, char *s, int n) {
   int i;
@@ -79,6 +81,10 @@ int sys_int2dec(int val, char *s, int n) {
 int sys_getc_i = 0;
 int sys_getc() {
   return " jh qn"[sys_getc_i++];
+}
+
+int sys_s2int(char *s) {
+  return s2int(s);
 }
 
 void init_syscall(int *info) {
