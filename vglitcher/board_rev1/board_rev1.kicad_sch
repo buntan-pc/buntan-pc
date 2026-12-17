@@ -3064,7 +3064,7 @@
 		)
 	)
 	(junction
-		(at 187.96 83.82)
+		(at 200.66 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "03ff1f72-0b82-49e2-a968-a1e20fbe7864")
@@ -3100,7 +3100,7 @@
 		(uuid "53a35e41-6640-4e8d-8f39-0b0e580c4d02")
 	)
 	(junction
-		(at 195.58 83.82)
+		(at 208.28 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "5a5acad1-d16a-4bdd-8663-ef1db9a68b79")
@@ -3112,7 +3112,7 @@
 		(uuid "5c09c37c-1e5f-4e3f-b8fb-635c5d321e0b")
 	)
 	(junction
-		(at 195.58 71.12)
+		(at 208.28 71.12)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "6c5dfd7b-46f8-4fa1-b798-24c8b809d9b7")
@@ -3142,7 +3142,7 @@
 		(uuid "9940754c-9b50-4242-aaf4-a62d1b80ea12")
 	)
 	(junction
-		(at 200.66 83.82)
+		(at 213.36 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b7171359-9a02-4358-b5b5-e68485df5e95")
@@ -3158,6 +3158,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "e5370d37-229a-4bea-ab59-6445f0c6dfca")
+	)
+	(junction
+		(at 190.5 55.88)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "edac42ab-c7cc-49c6-b696-192e93412328")
 	)
 	(junction
 		(at 45.72 76.2)
@@ -3303,7 +3309,7 @@
 	)
 	(wire
 		(pts
-			(xy 195.58 71.12) (xy 198.12 71.12)
+			(xy 208.28 71.12) (xy 210.82 71.12)
 		)
 		(stroke
 			(width 0)
@@ -3343,7 +3349,7 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 55.88) (xy 172.72 55.88)
+			(xy 200.66 55.88) (xy 190.5 55.88)
 		)
 		(stroke
 			(width 0)
@@ -3433,7 +3439,7 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 71.12) (xy 195.58 71.12)
+			(xy 172.72 71.12) (xy 208.28 71.12)
 		)
 		(stroke
 			(width 0)
@@ -3483,7 +3489,7 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 73.66) (xy 198.12 73.66)
+			(xy 200.66 73.66) (xy 210.82 73.66)
 		)
 		(stroke
 			(width 0)
@@ -3553,6 +3559,16 @@
 	)
 	(wire
 		(pts
+			(xy 190.5 55.88) (xy 172.72 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "70b588e0-ed3b-4cb3-892c-efc661f8edce")
+	)
+	(wire
+		(pts
 			(xy 162.56 63.5) (xy 165.1 63.5)
 		)
 		(stroke
@@ -3603,7 +3619,7 @@
 	)
 	(wire
 		(pts
-			(xy 200.66 83.82) (xy 205.74 83.82)
+			(xy 213.36 83.82) (xy 218.44 83.82)
 		)
 		(stroke
 			(width 0)
@@ -3623,7 +3639,7 @@
 	)
 	(wire
 		(pts
-			(xy 198.12 68.58) (xy 187.96 68.58)
+			(xy 210.82 68.58) (xy 200.66 68.58)
 		)
 		(stroke
 			(width 0)
@@ -3653,7 +3669,7 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 83.82) (xy 172.72 83.82)
+			(xy 200.66 83.82) (xy 172.72 83.82)
 		)
 		(stroke
 			(width 0)
@@ -3693,7 +3709,7 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 83.82) (xy 195.58 83.82)
+			(xy 200.66 83.82) (xy 208.28 83.82)
 		)
 		(stroke
 			(width 0)
@@ -3783,7 +3799,7 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 68.58) (xy 187.96 55.88)
+			(xy 200.66 68.58) (xy 200.66 55.88)
 		)
 		(stroke
 			(width 0)
@@ -3833,7 +3849,7 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 73.66) (xy 187.96 83.82)
+			(xy 200.66 73.66) (xy 200.66 83.82)
 		)
 		(stroke
 			(width 0)
@@ -3843,7 +3859,7 @@
 	)
 	(wire
 		(pts
-			(xy 195.58 66.04) (xy 195.58 71.12)
+			(xy 208.28 66.04) (xy 208.28 71.12)
 		)
 		(stroke
 			(width 0)
@@ -3853,7 +3869,7 @@
 	)
 	(wire
 		(pts
-			(xy 195.58 83.82) (xy 200.66 83.82)
+			(xy 208.28 83.82) (xy 213.36 83.82)
 		)
 		(stroke
 			(width 0)
@@ -3902,7 +3918,7 @@
 		(uuid "1f1dfe53-5780-4e57-8a3a-03612c0903b0")
 	)
 	(label "VCORE"
-		(at 193.04 71.12 180)
+		(at 205.74 71.12 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3922,7 +3938,7 @@
 		(uuid "593c413c-ade5-48d8-85d8-9798d2b71d83")
 	)
 	(label "GND"
-		(at 193.04 73.66 180)
+		(at 205.74 73.66 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -3962,7 +3978,7 @@
 		(uuid "cf03c549-148e-49e4-8b30-5287ea2a08b4")
 	)
 	(label "1V2"
-		(at 193.04 68.58 180)
+		(at 205.74 68.58 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4139,7 +4155,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x03")
-		(at 203.2 71.12 0)
+		(at 215.9 71.12 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4150,7 +4166,7 @@
 		(fields_autoplaced yes)
 		(uuid "120a0479-6b07-4a49-b924-fce8564ba694")
 		(property "Reference" "J1"
-			(at 205.74 69.85 0)
+			(at 218.44 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4161,7 +4177,7 @@
 			)
 		)
 		(property "Value" "XH_B3B"
-			(at 205.74 72.39 0)
+			(at 218.44 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4172,7 +4188,7 @@
 			)
 		)
 		(property "Footprint" "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
-			(at 203.2 71.12 0)
+			(at 215.9 71.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4183,7 +4199,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 203.2 71.12 0)
+			(at 215.9 71.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4194,7 +4210,7 @@
 			)
 		)
 		(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
-			(at 203.2 71.12 0)
+			(at 215.9 71.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4205,7 +4221,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 203.2 71.12 0)
+			(at 215.9 71.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4216,7 +4232,7 @@
 			)
 		)
 		(property "Manufacturer PN" ""
-			(at 203.2 71.12 0)
+			(at 215.9 71.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4227,7 +4243,7 @@
 			)
 		)
 		(property "Purpose" ""
-			(at 203.2 71.12 0)
+			(at 215.9 71.12 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4870,6 +4886,199 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 190.5 59.69 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "693048a8-7f30-41a4-9975-603ce86b4f7a")
+		(property "Reference" "C3"
+			(at 193.548 58.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10u"
+			(at 193.548 60.96 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+			(at 191.4652 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 190.5 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 190.5 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer PN" ""
+			(at 190.5 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Purpose" "耐圧はVCC+1.2V以上必要"
+			(at 202.946 56.134 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "531f1040-55bf-4107-ae01-b5798af2b4f5")
+		)
+		(pin "2"
+			(uuid "d27c5b84-51ad-4a7d-8f68-14c5e3e89329")
+		)
+		(instances
+			(project "board_rev1"
+				(path "/958048c8-4229-4597-9489-27ef6be34e7a"
+					(reference "C3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 190.5 63.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "6b73fdc5-5220-47b2-adbb-94a2289979d3")
+		(property "Reference" "#PWR013"
+			(at 190.5 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 190.5 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 190.5 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 190.5 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "44f288ad-72db-4e52-b177-5b161479c4ce")
+		)
+		(instances
+			(project "board_rev1"
+				(path "/958048c8-4229-4597-9489-27ef6be34e7a"
+					(reference "#PWR013")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "uchan:Tang_nano")
 		(at 66.04 63.5 0)
 		(unit 1)
@@ -5233,7 +5442,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 195.58 83.82 0)
+		(at 208.28 83.82 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5243,7 +5452,7 @@
 		(dnp no)
 		(uuid "7a34f484-5eb1-42c3-939d-11d295805dab")
 		(property "Reference" "TP4"
-			(at 194.31 78.74 0)
+			(at 207.01 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5254,7 +5463,7 @@
 			)
 		)
 		(property "Value" "TestPoint"
-			(at 198.12 81.788 0)
+			(at 210.82 81.788 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5266,7 +5475,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_THTPad_D1.0mm_Drill0.5mm"
-			(at 200.66 83.82 0)
+			(at 213.36 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5277,7 +5486,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 200.66 83.82 0)
+			(at 213.36 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5288,7 +5497,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 195.58 83.82 0)
+			(at 208.28 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5299,7 +5508,7 @@
 			)
 		)
 		(property "Purpose" ""
-			(at 195.58 83.82 0)
+			(at 208.28 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5309,7 +5518,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 195.58 83.82 0)
+			(at 208.28 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5320,7 +5529,7 @@
 			)
 		)
 		(property "Manufacturer PN" ""
-			(at 195.58 83.82 0)
+			(at 208.28 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5343,7 +5552,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 200.66 83.82 0)
+		(at 213.36 83.82 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5353,7 +5562,7 @@
 		(dnp no)
 		(uuid "7aac3e5f-342b-472c-944c-2f18051d8a4e")
 		(property "Reference" "TP5"
-			(at 199.39 78.74 0)
+			(at 212.09 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5364,7 +5573,7 @@
 			)
 		)
 		(property "Value" "TestPoint"
-			(at 203.2 81.788 0)
+			(at 215.9 81.788 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5376,7 +5585,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_THTPad_D1.0mm_Drill0.5mm"
-			(at 205.74 83.82 0)
+			(at 218.44 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5387,7 +5596,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 205.74 83.82 0)
+			(at 218.44 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5398,7 +5607,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 200.66 83.82 0)
+			(at 213.36 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5409,7 +5618,7 @@
 			)
 		)
 		(property "Purpose" ""
-			(at 200.66 83.82 0)
+			(at 213.36 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5419,7 +5628,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 200.66 83.82 0)
+			(at 213.36 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5430,7 +5639,7 @@
 			)
 		)
 		(property "Manufacturer PN" ""
-			(at 200.66 83.82 0)
+			(at 213.36 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6173,7 +6382,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 205.74 83.82 0)
+		(at 218.44 83.82 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6183,7 +6392,7 @@
 		(dnp no)
 		(uuid "b419c7a7-497b-4ff6-ad2c-8f2008510113")
 		(property "Reference" "TP6"
-			(at 204.47 78.74 0)
+			(at 217.17 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6194,7 +6403,7 @@
 			)
 		)
 		(property "Value" "TestPoint"
-			(at 208.28 81.788 0)
+			(at 220.98 81.788 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6206,7 +6415,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_THTPad_D1.0mm_Drill0.5mm"
-			(at 210.82 83.82 0)
+			(at 223.52 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6217,7 +6426,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 210.82 83.82 0)
+			(at 223.52 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6228,7 +6437,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 205.74 83.82 0)
+			(at 218.44 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6239,7 +6448,7 @@
 			)
 		)
 		(property "Purpose" ""
-			(at 205.74 83.82 0)
+			(at 218.44 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6249,7 +6458,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 205.74 83.82 0)
+			(at 218.44 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6260,7 +6469,7 @@
 			)
 		)
 		(property "Manufacturer PN" ""
-			(at 205.74 83.82 0)
+			(at 218.44 83.82 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7160,7 +7369,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 195.58 66.04 0)
+		(at 208.28 66.04 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7170,7 +7379,7 @@
 		(dnp no)
 		(uuid "ee0804cf-6d70-47c0-a5f2-2a167dc33583")
 		(property "Reference" "TP3"
-			(at 194.31 60.96 0)
+			(at 207.01 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7181,7 +7390,7 @@
 			)
 		)
 		(property "Value" "TestPoint"
-			(at 198.12 64.008 0)
+			(at 210.82 64.008 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7193,7 +7402,7 @@
 			)
 		)
 		(property "Footprint" "uchan:TestPoint_THTPad_D1.8mm_Drill0.9mm"
-			(at 200.66 66.04 0)
+			(at 213.36 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7204,7 +7413,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 200.66 66.04 0)
+			(at 213.36 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7215,7 +7424,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 195.58 66.04 0)
+			(at 208.28 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7226,7 +7435,7 @@
 			)
 		)
 		(property "Purpose" ""
-			(at 195.58 66.04 0)
+			(at 208.28 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7236,7 +7445,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 195.58 66.04 0)
+			(at 208.28 66.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7247,7 +7456,7 @@
 			)
 		)
 		(property "Manufacturer PN" ""
-			(at 195.58 66.04 0)
+			(at 208.28 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
