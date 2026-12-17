@@ -895,7 +895,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Transistor_FET:Q_NMOS_GDS"
+		(symbol "Transistor_FET:Q_Dual_NMOS_S1G1S2G2D2D2D1D1"
 			(pin_names
 				(offset 0)
 				(hide yes)
@@ -916,7 +916,7 @@
 					(justify left)
 				)
 			)
-			(property "Value" "Q_NMOS_GDS"
+			(property "Value" "Q_Dual_NMOS_S1G1S2G2D2D2D1D1"
 				(at 5.08 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -928,7 +928,7 @@
 				)
 			)
 			(property "Footprint" ""
-				(at 5.08 2.54 0)
+				(at 5.08 0 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -939,7 +939,7 @@
 				)
 			)
 			(property "Datasheet" ""
-				(at 0 0 0)
+				(at 5.08 0 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
@@ -949,7 +949,7 @@
 					)
 				)
 			)
-			(property "Description" "N-MOSFET transistor, gate/drain/source"
+			(property "Description" "Dual NMOS transistor, 8 pin package"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -971,7 +971,7 @@
 					)
 				)
 			)
-			(symbol "Q_NMOS_GDS_0_1"
+			(symbol "Q_Dual_NMOS_S1G1S2G2D2D2D1D1_0_1"
 				(polyline
 					(pts
 						(xy 0.254 1.905) (xy 0.254 -1.905)
@@ -1080,6 +1080,17 @@
 					)
 				)
 				(circle
+					(center 2.54 2.54)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
 					(center 2.54 1.778)
 					(radius 0.254)
 					(stroke
@@ -1137,8 +1148,38 @@
 						(type none)
 					)
 				)
+				(polyline
+					(pts
+						(xy 5.08 2.54) (xy 2.54 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
 			)
-			(symbol "Q_NMOS_GDS_1_1"
+			(symbol "Q_Dual_NMOS_S1G1S2G2D2D2D1D1_1_1"
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
 				(pin input line
 					(at -5.08 0 0)
 					(length 2.54)
@@ -1149,7 +1190,7 @@
 							)
 						)
 					)
-					(number "1"
+					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1167,7 +1208,7 @@
 							)
 						)
 					)
-					(number "2"
+					(number "7"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1175,6 +1216,26 @@
 						)
 					)
 				)
+				(pin passive line
+					(at 5.08 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "Q_Dual_NMOS_S1G1S2G2D2D2D1D1_2_1"
 				(pin passive line
 					(at 2.54 -5.08 90)
 					(length 2.54)
@@ -1186,6 +1247,60 @@
 						)
 					)
 					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -2991,10 +3106,22 @@
 		(uuid "5a5acad1-d16a-4bdd-8663-ef1db9a68b79")
 	)
 	(junction
+		(at 165.1 78.74)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5c09c37c-1e5f-4e3f-b8fb-635c5d321e0b")
+	)
+	(junction
 		(at 195.58 71.12)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "6c5dfd7b-46f8-4fa1-b798-24c8b809d9b7")
+	)
+	(junction
+		(at 172.72 73.66)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7bae35b9-2c13-4bc8-9fd4-9547d67971e8")
 	)
 	(junction
 		(at 172.72 71.12)
@@ -3003,28 +3130,22 @@
 		(uuid "7cc985fb-e69b-4295-aae1-58f6dfd06861")
 	)
 	(junction
-		(at 165.1 63.5)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "7d2fcd5e-9748-40a9-b488-73905dff63e7")
-	)
-	(junction
 		(at 172.72 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "b4923bf6-82f5-46cb-a826-d21e6642f089")
+		(uuid "9581ec2d-5924-43fb-aa7b-ee05d94d934c")
+	)
+	(junction
+		(at 165.1 63.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9940754c-9b50-4242-aaf4-a62d1b80ea12")
 	)
 	(junction
 		(at 200.66 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "b7171359-9a02-4358-b5b5-e68485df5e95")
-	)
-	(junction
-		(at 165.1 78.74)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "cc12d449-daa1-4c38-9240-1ca7f488c658")
 	)
 	(junction
 		(at 60.96 101.6)
@@ -3049,6 +3170,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "f605a4bd-945b-41e3-b97b-28792c615a16")
+	)
+	(junction
+		(at 172.72 58.42)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "fd4d9f5d-0ec5-4a92-bd66-a8f51cb06f27")
 	)
 	(junction
 		(at 109.22 106.68)
@@ -3166,6 +3293,16 @@
 	)
 	(wire
 		(pts
+			(xy 172.72 73.66) (xy 175.26 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "05ef5812-4bbf-4a1f-a439-8a6bacf7bc53")
+	)
+	(wire
+		(pts
 			(xy 195.58 71.12) (xy 198.12 71.12)
 		)
 		(stroke
@@ -3206,7 +3343,7 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 58.42) (xy 172.72 58.42)
+			(xy 187.96 55.88) (xy 172.72 55.88)
 		)
 		(stroke
 			(width 0)
@@ -3316,6 +3453,16 @@
 	)
 	(wire
 		(pts
+			(xy 139.7 83.82) (xy 139.7 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "35828d3b-92aa-4ccd-9fa2-7b900c018b83")
+	)
+	(wire
+		(pts
 			(xy 129.54 68.58) (xy 132.08 68.58)
 		)
 		(stroke
@@ -3396,6 +3543,16 @@
 	)
 	(wire
 		(pts
+			(xy 127 73.66) (xy 132.08 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "694ac989-d15b-445d-82b6-05544ecfe51c")
+	)
+	(wire
+		(pts
 			(xy 162.56 63.5) (xy 165.1 63.5)
 		)
 		(stroke
@@ -3456,6 +3613,16 @@
 	)
 	(wire
 		(pts
+			(xy 172.72 58.42) (xy 175.26 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "954512ee-940f-4733-a1a2-a2846fc4b2c1")
+	)
+	(wire
+		(pts
 			(xy 198.12 68.58) (xy 187.96 68.58)
 		)
 		(stroke
@@ -3493,6 +3660,16 @@
 			(type default)
 		)
 		(uuid "aceb36ba-1530-4cb6-af78-849ac77694a5")
+	)
+	(wire
+		(pts
+			(xy 172.72 55.88) (xy 172.72 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b3c73fbf-3a1f-408a-823d-bfb46b76c859")
 	)
 	(wire
 		(pts
@@ -3606,13 +3783,23 @@
 	)
 	(wire
 		(pts
-			(xy 187.96 68.58) (xy 187.96 58.42)
+			(xy 187.96 68.58) (xy 187.96 55.88)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "df10203b-469f-494b-8361-06ffaddf1f2a")
+	)
+	(wire
+		(pts
+			(xy 127 76.2) (xy 127 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e1bb1232-595c-4ef4-bb95-955e385ac37c")
 	)
 	(wire
 		(pts
@@ -3683,16 +3870,6 @@
 			(type default)
 		)
 		(uuid "f95fde39-d99b-487f-8fbe-1b200d72f5ca")
-	)
-	(wire
-		(pts
-			(xy 129.54 73.66) (xy 132.08 73.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f9d20fca-59dc-4105-bcfe-99336a61f931")
 	)
 	(wire
 		(pts
@@ -3983,7 +4160,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "XH_S3B"
+		(property "Value" "XH_B3B"
 			(at 205.74 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3994,7 +4171,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_XH_S3B-XH-A_1x03_P2.50mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
 			(at 203.2 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -4186,8 +4363,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:Q_NMOS_GDS")
-		(at 170.18 63.5 0)
+		(lib_id "power:GND")
+		(at 127 83.82 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4196,31 +4373,31 @@
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "25fe9fe2-33f3-49c6-8d08-e3ee8ba7d037")
-		(property "Reference" "Q1"
-			(at 176.53 62.23 0)
+		(uuid "19adb195-01d2-4ec0-a683-c47c7eda87e6")
+		(property "Reference" "#PWR012"
+			(at 127 90.17 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "TK7R4A10PL"
-			(at 176.53 64.77 0)
+		(property "Value" "GND"
+			(at 127 88.9 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
-			(at 175.26 60.96 0)
+		(property "Footprint" ""
+			(at 127 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4231,7 +4408,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 170.18 63.5 0)
+			(at 127 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4241,41 +4418,9 @@
 				)
 			)
 		)
-		(property "Description" "N-MOSFET transistor, gate/drain/source"
-			(at 170.18 63.5 0)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 127 83.82 0)
 			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 170.18 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer PN" ""
-			(at 170.18 63.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Purpose" ""
-			(at 170.18 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4285,18 +4430,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3a8fc091-18d2-4ed3-97b3-b3919038c83c")
-		)
-		(pin "3"
-			(uuid "b8c2b506-9868-477e-83e8-aaceeb83249e")
-		)
-		(pin "2"
-			(uuid "240839b1-6a46-4c4d-954a-91104d83810d")
+			(uuid "2c2688f6-5cfa-4832-9b67-7ed1290d8063")
 		)
 		(instances
 			(project "board_rev1"
 				(path "/958048c8-4229-4597-9489-27ef6be34e7a"
-					(reference "Q1")
+					(reference "#PWR012")
 					(unit 1)
 				)
 			)
@@ -4926,7 +5065,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 139.7 81.28 0)
+		(at 139.7 83.82 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4937,7 +5076,7 @@
 		(fields_autoplaced yes)
 		(uuid "75d5a595-6c32-4fd0-901d-49601273e923")
 		(property "Reference" "#PWR05"
-			(at 139.7 87.63 0)
+			(at 139.7 90.17 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4948,7 +5087,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 139.7 86.36 0)
+			(at 139.7 88.9 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4959,7 +5098,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 139.7 81.28 0)
+			(at 139.7 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4970,7 +5109,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 139.7 81.28 0)
+			(at 139.7 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4981,7 +5120,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 139.7 81.28 0)
+			(at 139.7 83.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5631,6 +5770,137 @@
 		)
 	)
 	(symbol
+		(lib_id "Transistor_FET:Q_Dual_NMOS_S1G1S2G2D2D2D1D1")
+		(at 170.18 78.74 0)
+		(unit 2)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "96a1df63-88a9-47c2-b2cb-ba8025280893")
+		(property "Reference" "Q1"
+			(at 176.53 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "uPA2753GR"
+			(at 176.53 80.01 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "uchan:SOP-8_4.4x5.36mm_P1.27mm"
+			(at 175.26 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 175.26 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Dual NMOS transistor, 8 pin package"
+			(at 170.18 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Purpose" ""
+			(at 170.18 78.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 170.18 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer PN" ""
+			(at 170.18 78.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "7"
+			(uuid "6aa3aec2-9c30-473f-a84f-668d8d2fead0")
+		)
+		(pin "2"
+			(uuid "231b5359-1be0-4e75-a268-3f97042a9b61")
+		)
+		(pin "1"
+			(uuid "cc0c1011-9b64-420f-bc28-6c1519457f3f")
+		)
+		(pin "5"
+			(uuid "317c5748-11a4-425f-8fd5-8bf6699ecce5")
+		)
+		(pin "3"
+			(uuid "cb6c29c9-658c-4ec8-a3b4-6ed8479b6e05")
+		)
+		(pin "6"
+			(uuid "81696012-9238-4e70-b184-eafba6181389")
+		)
+		(pin "4"
+			(uuid "6b1e4927-a1ef-456e-9d38-fb3ccfd629e3")
+		)
+		(pin "8"
+			(uuid "c7ea2299-1e6e-43b9-b1f6-7393bc145674")
+		)
+		(instances
+			(project "board_rev1"
+				(path "/958048c8-4229-4597-9489-27ef6be34e7a"
+					(reference "Q1")
+					(unit 2)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 132.08 60.96 0)
 		(unit 1)
@@ -6091,8 +6361,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Transistor_FET:Q_NMOS_GDS")
-		(at 170.18 78.74 0)
+		(lib_id "Transistor_FET:Q_Dual_NMOS_S1G1S2G2D2D2D1D1")
+		(at 170.18 63.5 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6101,9 +6371,9 @@
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "c869f74f-71da-48c9-b4fc-2af5a5837770")
-		(property "Reference" "Q2"
-			(at 176.53 77.47 0)
+		(uuid "c06b5c8b-5470-4a47-acd3-6f53f80afdd2")
+		(property "Reference" "Q1"
+			(at 176.53 62.23 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6113,8 +6383,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TK7R4A10PL"
-			(at 176.53 80.01 0)
+		(property "Value" "uPA2753GR"
+			(at 176.53 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6124,8 +6394,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
-			(at 175.26 76.2 0)
+		(property "Footprint" "uchan:SOP-8_4.4x5.36mm_P1.27mm"
+			(at 175.26 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6136,7 +6406,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 170.18 78.74 0)
+			(at 175.26 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6146,30 +6416,8 @@
 				)
 			)
 		)
-		(property "Description" "N-MOSFET transistor, gate/drain/source"
-			(at 170.18 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 170.18 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Manufacturer PN" ""
-			(at 170.18 78.74 0)
+		(property "Description" "Dual NMOS transistor, 8 pin package"
+			(at 170.18 63.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6180,7 +6428,7 @@
 			)
 		)
 		(property "Purpose" ""
-			(at 170.18 78.74 0)
+			(at 170.18 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6189,19 +6437,168 @@
 				)
 			)
 		)
-		(pin "1"
-			(uuid "95b26ada-b437-46b9-b3ca-cfd5dd685752")
+		(property "Manufacturer" ""
+			(at 170.18 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
 		)
-		(pin "3"
-			(uuid "ac128650-3743-4322-9455-186b7a193371")
+		(property "Manufacturer PN" ""
+			(at 170.18 63.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "7"
+			(uuid "4b0cbf80-4157-4392-868f-d46bb9ee52cd")
 		)
 		(pin "2"
-			(uuid "7c77749a-7b65-4080-8f5a-14c4f44c321d")
+			(uuid "10dcbb26-9a09-4751-b72a-6d413e1297ca")
+		)
+		(pin "1"
+			(uuid "d7211ab9-1163-4759-bba4-f8cc90703089")
+		)
+		(pin "5"
+			(uuid "9cbcfc4d-e227-4f4f-b26d-3653d7304adf")
+		)
+		(pin "3"
+			(uuid "adb5287e-4497-44bc-a6fd-710e35f4024f")
+		)
+		(pin "6"
+			(uuid "315a9526-df28-4654-84ff-da6100cf3bfa")
+		)
+		(pin "4"
+			(uuid "0ee7db5a-df19-471b-844e-615cd467cf01")
+		)
+		(pin "8"
+			(uuid "2d9e5058-4282-4885-af9d-85b5aef556b3")
 		)
 		(instances
 			(project "board_rev1"
 				(path "/958048c8-4229-4597-9489-27ef6be34e7a"
-					(reference "Q2")
+					(reference "Q1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 127 80.01 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c6699106-6376-460c-b990-1fe49c1454b9")
+		(property "Reference" "R3"
+			(at 128.778 78.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4.7k"
+			(at 128.778 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
+			(at 125.222 80.01 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 127 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 127 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" ""
+			(at 127 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer PN" ""
+			(at 127 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Purpose" ""
+			(at 127 80.01 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "3a903728-e78d-464e-8496-a66de3af05de")
+		)
+		(pin "1"
+			(uuid "e67f6299-5014-451b-8091-96d24eff5921")
+		)
+		(instances
+			(project "board_rev1"
+				(path "/958048c8-4229-4597-9489-27ef6be34e7a"
+					(reference "R3")
 					(unit 1)
 				)
 			)
