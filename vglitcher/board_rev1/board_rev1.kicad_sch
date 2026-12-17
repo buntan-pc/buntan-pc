@@ -6423,7 +6423,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
+		(property "Footprint" "uchan:TestPoint_THTPad_D1.8mm_Drill0.9mm"
 			(at 170.18 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -6533,7 +6533,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
+		(property "Footprint" "uchan:TestPoint_THTPad_D1.8mm_Drill0.9mm"
 			(at 200.66 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -6943,7 +6943,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm"
+		(property "Footprint" "uchan:TestPoint_THTPad_D1.8mm_Drill0.9mm"
 			(at 170.18 78.74 0)
 			(hide yes)
 			(show_name no)
