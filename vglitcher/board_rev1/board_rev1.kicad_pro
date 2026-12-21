@@ -76,7 +76,28 @@
           "width": 0.0
         }
       ],
-      "drc_exclusions": [],
+      "drc_exclusions": [
+        [
+          "courtyards_overlap|111147500|80595000|0e7b1084-0dff-4b41-abe4-cdc3bc4bdf0f|a8b90039-e629-4808-8d2d-5f886be4e8a4",
+          ""
+        ],
+        [
+          "silk_edge_clearance|81880000|55500000|8f79b786-5430-4fbb-9a0c-bc2d928a2959|cac1695d-d8f7-4e56-a2ee-4aec04f50bdd",
+          ""
+        ],
+        [
+          "silk_edge_clearance|81880000|65500000|8f79b786-5430-4fbb-9a0c-bc2d928a2959|4ceee348-893f-4260-8733-2abfb60ff7f8",
+          ""
+        ],
+        [
+          "silk_edge_clearance|81880000|71440000|8f79b786-5430-4fbb-9a0c-bc2d928a2959|fabcfb00-3af2-4308-b113-8e9c8727f22d",
+          ""
+        ],
+        [
+          "silk_edge_clearance|81880000|81040000|8f79b786-5430-4fbb-9a0c-bc2d928a2959|9ed37983-ae3f-482e-8872-965e8c2c4596",
+          ""
+        ]
+      ],
       "meta": {
         "version": 2
       },
