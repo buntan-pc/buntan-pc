@@ -15,6 +15,7 @@ BuntanPC はいくつかのコンポーネントから構成されていて、�
 | scripts          | BuntanPC Authors        | どのコンポーネントにも属さない小物ツール群 |
 | doc              | BuntanPC Authors        | どのコンポーネントにも属さないドキュメント |
 | sericon          | uchan-nos (Kota UCHIDA) | BuntanPC 用シリアルコンソール              |
+| emu              | uchan-nos (Kota UCHIDA) | BuntanPC Board と sericon のエミュレータ   |
 | vglitcher        | uchan-nos (Kota UCHIDA) | Voltage FI 実験装置                        |
 
 ### 新たなコンポーネントの追加

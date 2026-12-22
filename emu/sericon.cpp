@@ -1,0 +1,125 @@
+// SPDX-License-Identifier: MIT
+/*
+ * Copyright (c) 2026 Kota UCHIDA
+ */
+#include "sericon.h"
+
+#include "Vsericon.h"
+#include "Vsericon___024root.h"
+#include "verilated.h"
+
+#include <cstdio>
+#include <string_view>
+
+// Verilator の警告表示を置き換える（VL_USER_WARN で有効化）。
+// フォントは使わないので、読み込めないという警告は無視する。
+void vl_warn(const char* filename, int linenum, const char*, const char* msg) {
+  if (std::string_view(filename ? filename : "") == "../hankaku.hex") {
+    return;
+  }
+  std::fprintf(stderr, "%%Warning: %s:%d: %s\n", filename ? filename : "", linenum, msg);
+}
+
+namespace {
+
+// ScreenMemory はリングバッファなので、画面上の行をメモリ上の行に変換する。
+// 計算式は scrn_mem.veryl の mem_line_dvi と同じ。
+int memory_line(int line, int bottom_line) {
+  const int last = Screen::kLines - 1;
+  return bottom_line + (line < last - bottom_line ? line + 1 : line - last);
+}
+
+} // namespace
+
+std::string Screen::line_text(int line) const {
+  std::string text;
+  size_t length = 0;
+  for (uint8_t cell : cells[line]) {
+    const uint8_t c = cell & 0x7f; // フォントは 128 文字分しかない
+    if (c == 0 || c == ' ') {
+      text += ' ';
+      continue;
+    }
+    if (c < 0x20 || c == 0x7f) {
+      // U+2400 からの制御文字用記号
+      text += "\xe2\x90";
+      text += static_cast<char>(c == 0x7f ? 0xa1 : 0x80 + c);
+    } else {
+      text += static_cast<char>(c);
+    }
+    length = text.size();
+  }
+  text.resize(length);
+  return text;
+}
+
+Sericon::Sericon()
+  : ctx_(std::make_unique<VerilatedContext>()),
+    top_(std::make_unique<Vsericon>(ctx_.get())) {
+  top_->sys_clk = 0;
+  top_->rst_n_raw = 1;
+  top_->eval();
+  top_->rst_n_raw = 0;
+  top_->sw_n_raw = 1;
+  for (int i = 0; i < 4; ++i) {
+    tick(1);
+  }
+  top_->rst_n_raw = 1;
+  for (int i = 0; i < 4; ++i) {
+    tick(1);
+  }
+}
+
+Sericon::~Sericon() {
+  top_->final();
+}
+
+void Sericon::tick(bool uart_rx) {
+  top_->uart3_rx = uart_rx;
+  top_->uart3b_rx = 1;
+  top_->sys_clk = 0;
+  top_->eval();
+  top_->sys_clk = 1;
+  top_->eval();
+}
+
+bool Sericon::uart_tx() const {
+  return top_->uart3_tx;
+}
+
+void Sericon::key_report(uint64_t report) {
+  auto& r = *top_->rootp;
+  r.controller_top__DOT__usb_inst__DOT__emu_key_report = report;
+  r.controller_top__DOT__usb_inst__DOT__emu_key_report_v = 1;
+  tick(1);
+  r.controller_top__DOT__usb_inst__DOT__emu_key_report_v = 0;
+}
+
+Screen Sericon::screen() const {
+  const auto& r = *top_->rootp;
+  const bool ext = r.controller_top__DOT__use_extscrn;
+  const auto& mem = ext ? r.controller_top__DOT__scrn_ext__DOT__mem
+                        : r.controller_top__DOT__scrn_main__DOT__mem;
+  const int bottom_line = ext ? r.controller_top__DOT__scrn_ext__DOT__bottom_line
+                              : r.controller_top__DOT__scrn_main__DOT__bottom_line;
+
+  Screen s;
+  for (int line = 0; line < Screen::kLines; ++line) {
+    const int base = memory_line(line, bottom_line) * Screen::kColumns;
+    for (int column = 0; column < Screen::kColumns; ++column) {
+      s.cells[line][column] = mem[base + column];
+    }
+  }
+
+  // ステータスラインは、標準バッファの最上段に重ねて表示される
+  if (!ext && r.controller_top__DOT__statusline_is_active) {
+    for (int column = 0; column < Screen::kColumns; ++column) {
+      s.cells[0][column] = r.controller_top__DOT__scrn_status__DOT__mem[column];
+    }
+  }
+
+  s.cursor_line = r.controller_top__DOT__scrn_wr_pos_line[ext];
+  s.cursor_column = r.controller_top__DOT__scrn_wr_pos_offset[ext];
+  s.cursor_visible = !ext; // 代替バッファではカーソルが描画されない
+  return s;
+}

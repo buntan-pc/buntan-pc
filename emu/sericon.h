@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: MIT
+/*
+ * Copyright (c) 2026 Kota UCHIDA
+ */
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <memory>
+#include <string>
+
+class Vsericon;
+class VerilatedContext;
+
+struct Screen {
+  static constexpr int kLines = 37;
+  static constexpr int kColumns = 128;
+
+  std::array<std::array<uint8_t, kColumns>, kLines> cells;
+  int cursor_line, cursor_column; // 左上を 0, 0 とする
+  bool cursor_visible;
+
+  // 表示できない文字は Unicode の制御文字用記号に置き換え、行末の空白は除く
+  std::string line_text(int line) const;
+};
+
+// sericon の RTL を 1 クロックずつ動かす
+class Sericon {
+public:
+  static constexpr int kClockHz = 27'000'000;
+  static constexpr int kBaud = 9600;
+
+  Sericon();
+  ~Sericon();
+
+  void tick(bool uart_rx);
+  bool uart_tx() const;
+
+  // USB キーボードの 8 バイトのレポートを与える（先頭バイトが最下位）
+  void key_report(uint64_t report);
+
+  Screen screen() const;
+
+private:
+  std::unique_ptr<VerilatedContext> ctx_;
+  std::unique_ptr<Vsericon> top_;
+};

@@ -56,3 +56,32 @@ USB 通信とキーボード認証は省略し、キーコードから文字コ�
 | LED、GPIO、I2C 機器、UART2 の機器、ADC の入力                | 必要に応じて追加する   |
 | USB 通信、キーボード認証、フォント、DVI 出力                 | 対象外。実機で確認する |
 | アナログ回路の特性、FPGA のタイミング                        | 対象外。実機で確認する |
+
+## 使い方
+
+ビルドには Verilator と Veryl が必要です。
+
+```
+make        # ビルド
+make test   # テスト
+```
+
+### sericon 単体
+
+標準入力のバイト列を sericon に受信させ、続いて引数のキーを順に押した結果を表示します。
+
+```
+$ printf '\033[2r\033[999HHello' | ./obj_dir/sericon/sericon 04 02+04
+（画面 37 行）
+cursor: 37;6
+uart_tx: 61 41
+```
+
+sericon の引数（`04 02+04`）は USB HID のキーコードを 16 進数で表したものです。
+`02+04` のように修飾キーを付けられます（この例は Shift+a）。
+
+`kbd2sericon.py` を使うと、パソコンのキー入力から引数を生成できます。Ctrl+D で入力終了です。
+
+```
+$ ./obj_dir/sericon/sericon $(./kbd2sericon.py)
+```

@@ -1,0 +1,8 @@
+// sericon の内部信号のうち、画面の再現のために C++ から読むもの
+`verilator_config
+public_flat_rd -module "controller_top" -var "use_extscrn"
+public_flat_rd -module "controller_top" -var "statusline_is_active"
+public_flat_rd -module "controller_top" -var "scrn_wr_pos_line"
+public_flat_rd -module "controller_top" -var "scrn_wr_pos_offset"
+public_flat_rd -module "controller_ScreenMemory" -var "mem"
+public_flat_rd -module "controller_ScreenMemory" -var "bottom_line"
