@@ -13,7 +13,7 @@ DOS = EMU.parent / "dos"
 
 class BuntanPCTest(unittest.TestCase):
     def test_boot(self):
-        # 起動音（300 ミリ秒）の後に起動メッセージが表示される
+        # 起動メッセージは電源投入後 500 ミリ秒以内に表示される
         out = subprocess.run(
             [BUNTANPC, DOS / "dos.pmem.hex", DOS / "dos.dmem.hex", "500"],
             check=True, stdout=subprocess.PIPE).stdout.decode()

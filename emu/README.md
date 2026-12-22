@@ -71,6 +71,7 @@ make test   # テスト
 MCU と sericon を接続し、DOS を起動します。
 引数は、プログラムメモリとデータメモリの内容（`make` で `dos/dos.c` から生成されます）と、
 動かす時間（実機の時間でのミリ秒）です。指定時間が経過した時点の画面を表示します。
+出力先が端末なら、途中の画面も随時表示します（38 行以上の端末を推奨）。
 
 ```
 $ ./obj_dir/buntanpc/buntanpc ../dos/dos.pmem.hex ../dos/dos.dmem.hex 500
