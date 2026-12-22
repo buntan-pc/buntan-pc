@@ -9,12 +9,15 @@
 #include "verilated.h"
 
 #include <cstdio>
+#include <ostream>
 #include <string_view>
 
 // Verilator の警告表示を置き換える（VL_USER_WARN で有効化）。
-// フォントは使わないので、読み込めないという警告は無視する。
+// フォントは使わず、データメモリの初期値は board.cpp が書き込むので、
+// これらのファイルを読み込めないという警告は無視する。
 void vl_warn(const char* filename, int linenum, const char*, const char* msg) {
-  if (std::string_view(filename ? filename : "") == "../hankaku.hex") {
+  const std::string_view name(filename ? filename : "");
+  if (name == "../hankaku.hex" || name == "./ipl.dmem_lo.hex" || name == "./ipl.dmem_hi.hex") {
     return;
   }
   std::fprintf(stderr, "%%Warning: %s:%d: %s\n", filename ? filename : "", linenum, msg);
@@ -53,9 +56,16 @@ std::string Screen::line_text(int line) const {
   return text;
 }
 
+void Screen::print(std::ostream& out) const {
+  for (int line = 0; line < kLines; ++line) {
+    out << line_text(line) << "\n";
+  }
+  out << "cursor: " << cursor_line + 1 << ";" << cursor_column + 1
+      << (cursor_visible ? "" : " (hidden)") << "\n";
+}
+
 Sericon::Sericon()
-  : ctx_(std::make_unique<VerilatedContext>()),
-    top_(std::make_unique<Vsericon>(ctx_.get())) {
+  : top_(std::make_unique<Vsericon>()) {
   top_->sys_clk = 0;
   top_->rst_n_raw = 1;
   top_->eval();

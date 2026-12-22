@@ -6,11 +6,11 @@
 
 #include <array>
 #include <cstdint>
+#include <iosfwd>
 #include <memory>
 #include <string>
 
 class Vsericon;
-class VerilatedContext;
 
 struct Screen {
   static constexpr int kLines = 37;
@@ -22,6 +22,9 @@ struct Screen {
 
   // 表示できない文字は Unicode の制御文字用記号に置き換え、行末の空白は除く
   std::string line_text(int line) const;
+
+  // 全行とカーソル位置（左上が 1;1）を出力する
+  void print(std::ostream& out) const;
 };
 
 // sericon の RTL を 1 クロックずつ動かす
@@ -42,6 +45,5 @@ public:
   Screen screen() const;
 
 private:
-  std::unique_ptr<VerilatedContext> ctx_;
   std::unique_ptr<Vsericon> top_;
 };

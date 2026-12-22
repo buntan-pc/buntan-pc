@@ -1,0 +1,5 @@
+// プログラムを書き込むために C++ からアクセスするメモリ
+`verilator_config
+public_flat_rw -module "pmem" -var "mem"
+public_flat_rw -module "dmem" -var "mem_lo"
+public_flat_rw -module "dmem" -var "mem_hi"

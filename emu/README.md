@@ -66,6 +66,20 @@ make        # ビルド
 make test   # テスト
 ```
 
+### 全体
+
+MCU と sericon を接続し、DOS を起動します。
+引数は、プログラムメモリとデータメモリの内容（`make` で `dos/dos.c` から生成されます）と、
+動かす時間（実機の時間でのミリ秒）です。指定時間が経過した時点の画面を表示します。
+
+```
+$ ./obj_dir/buntanpc/buntanpc ../dos/dos.pmem.hex ../dos/dos.dmem.hex 500
+（画面 37 行）
+cursor: 37;7
+```
+
+SD カードは未実装のため、DOS は SD カードの初期化に失敗して停止します。
+
 ### sericon 単体
 
 標準入力のバイト列を sericon に受信させ、続いて引数のキーを順に押した結果を表示します。

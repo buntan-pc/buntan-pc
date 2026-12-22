@@ -99,14 +99,6 @@ uint64_t parse_key(const std::string& s) {
     | parse_hex_byte(s.substr(0, plus));
 }
 
-void print_screen(const Screen& screen) {
-  for (int line = 0; line < Screen::kLines; ++line) {
-    std::cout << screen.line_text(line) << "\n";
-  }
-  std::cout << "cursor: " << screen.cursor_line + 1 << ";" << screen.cursor_column + 1
-            << (screen.cursor_visible ? "" : " (hidden)") << "\n";
-}
-
 } // namespace
 
 int main(int argc, char** argv) {
@@ -139,7 +131,7 @@ int main(int argc, char** argv) {
       uart.run(kByteClocks);
     }
 
-    print_screen(sericon.screen());
+    sericon.screen().print(std::cout);
     std::cout << "uart_tx:" << std::hex << std::setfill('0');
     for (uint8_t value : uart.received()) {
       std::cout << " " << std::setw(2) << static_cast<int>(value);

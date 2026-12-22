@@ -9,8 +9,21 @@ SERICON_EMU_SRC := rtl/sericon.vlt rtl/sericon_stubs.sv ../cpu/simple_timer.sv
 # controller.f の生成後に評価する必要があるため、:= ではなく = で定義する。（= は変数使用時に評価）
 SERICON_SV = $(shell grep -v -e /usb_host.sv -e /usb_bus.sv $(SERICON_F))
 
+BOARD_SRC := ../board/pc_rev2/fpga
+BUNTANPC  := obj_dir/buntanpc/buntanpc
+BOARD_SV  := $(BOARD_SRC)/src/main.sv $(addprefix ../cpu/, \
+	mcu_rev2.sv cpu.sv mem.sv pmem_sim.sv alu.sv stack.sv signals.sv \
+	signalizer.sv decoder.sv cdtimer.sv uart.sv uart_mux.sv adc_rev2.sv \
+	simple_timer.sv spi.sv i2c.sv) \
+	rtl/board.vlt rtl/board_stubs.sv
+
+VERILATOR_FLAGS := \
+	-Wno-fatal -Wno-lint -Wno-style \
+	-O3 --x-assign fast --x-initial fast \
+	--cc --exe --build -j 0
+
 .PHONY: all
-all: $(SERICON)
+all: $(SERICON) $(BUNTANPC) dos
 
 $(SERICON_F): $(wildcard $(SERICON_SRC)/veryl/*.veryl) $(SERICON_SRC)/Veryl.toml
 	cd $(SERICON_SRC) && $(VERYL) build
@@ -19,18 +32,38 @@ $(SERICON_F): $(wildcard $(SERICON_SRC)/veryl/*.veryl) $(SERICON_SRC)/Veryl.toml
 $(SERICON): $(SERICON_F) $(SERICON_EMU_SRC) sericon.h sericon.cpp sericon_main.cpp Makefile
 	mkdir -p $(@D)
 	verilator \
-		-Wno-fatal -Wno-lint -Wno-style \
-		-O3 --x-assign fast --x-initial fast \
-		--cc --exe --build -j 0 \
+		$(VERILATOR_FLAGS) \
 		--top-module controller_top --prefix Vsericon \
 		--Mdir $(@D) -o $(@F) \
 		-CFLAGS "-std=c++17 -O2 -DVL_USER_WARN -I$(CURDIR)" \
 		$(SERICON_SV) \
 		$(SERICON_EMU_SRC) $(abspath sericon.cpp sericon_main.cpp)
 
+# sericon は、$(SERICON) のビルドで作られたライブラリとオブジェクトを使う。
+# Verilator はそれらの更新を検知せずビルドを省略するので、--no-skip-identical で省略を防ぐ。
+# main.sv の `include は $(BOARD_SRC) を起点とする。
+$(BUNTANPC): $(SERICON) $(BOARD_SV) ../cpu/common.sv board.h board.cpp buntanpc_main.cpp Makefile
+	mkdir -p $(@D)
+	verilator \
+		$(VERILATOR_FLAGS) --no-skip-identical \
+		--top-module main --prefix Vboard \
+		-I$(BOARD_SRC) -I../cpu \
+		--Mdir $(@D) -o $(@F) \
+		-CFLAGS "-std=c++17 -O2 -DVL_USER_WARN -I$(CURDIR)" \
+		$(BOARD_SV) \
+		$(abspath board.cpp buntanpc_main.cpp) \
+		$(abspath $(addprefix $(dir $(SERICON)), sericon.o Vsericon__ALL.a))
+
+.PHONY: dos
+dos:
+	$(MAKE) -C ../ucc
+	$(MAKE) -C ../uas
+	$(MAKE) -C ../dos dos.s dos.pmem.hex dos.dmem.hex
+
 .PHONY: test
-test: $(SERICON)
+test: $(SERICON) $(BUNTANPC) dos
 	python3 test_sericon.py
+	python3 test_buntanpc.py
 
 .PHONY: clean
 clean:
