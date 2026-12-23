@@ -77,28 +77,6 @@ private:
   uint8_t shift_ = 0;
 };
 
-uint8_t parse_hex_byte(const std::string& s) {
-  size_t used = 0;
-  unsigned long value = 0x100;
-  try {
-    value = std::stoul(s, &used, 16);
-  } catch (const std::logic_error&) {
-  }
-  if (value > 0xff || used != s.size()) {
-    throw std::runtime_error("invalid key: " + s);
-  }
-  return value;
-}
-
-uint64_t parse_key(const std::string& s) {
-  const size_t plus = s.find('+');
-  if (plus == std::string::npos) {
-    return static_cast<uint64_t>(parse_hex_byte(s)) << 16;
-  }
-  return static_cast<uint64_t>(parse_hex_byte(s.substr(plus + 1))) << 16
-    | parse_hex_byte(s.substr(0, plus));
-}
-
 } // namespace
 
 int main(int argc, char** argv) {

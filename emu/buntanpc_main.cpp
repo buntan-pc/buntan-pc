@@ -7,21 +7,27 @@
 #include "board.h"
 #include "sericon.h"
 
+#include <cstdint>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #include <unistd.h>
 
 namespace {
 
 const char kUsage[] =
-  "usage: buntanpc PMEM_HEX DMEM_HEX MS\n"
+  "usage: buntanpc PMEM_HEX DMEM_HEX SD_IMAGE [KEY | @MS]...\n"
   "\n"
-  "PMEM_HEX と DMEM_HEX をメモリに書き込んだ状態で起動し、\n"
-  "実機の時間で MS ミリ秒動かした後の画面とカーソル位置（左上が 1;1）を出力する。\n"
-  "出力先が端末なら、途中の画面も随時表示する。\n";
+  "PMEM_HEX と DMEM_HEX をメモリに書き込み、SD_IMAGE を SD カードとして起動する。\n"
+  "続く引数を順に処理した後の、画面とカーソル位置（左上が 1;1）を出力する。\n"
+  "出力先が端末なら、途中の画面も随時表示する。\n"
+  "SD_IMAGE には、動作中の書き込みがそのまま反映される。\n"
+  "\n"
+  "KEY はキーを押して離す（50 ミリ秒）。形式は sericon の引数と同じ。\n"
+  "@MS は実機の時間で MS ミリ秒待つ。\n";
 
 int parse_ms(const std::string& s) {
   size_t used = 0;
@@ -66,28 +72,56 @@ private:
 } // namespace
 
 int main(int argc, char** argv) {
-  if (argc != 4) {
+  if (argc < 4) {
     std::cerr << kUsage;
     return 1;
   }
   try {
+    struct Step {
+      bool is_key;
+      uint64_t key;
+      int ms;
+    };
+    std::vector<Step> steps;
+    for (int i = 4; i < argc; ++i) {
+      const std::string arg = argv[i];
+      if (arg[0] == '@') {
+        steps.push_back({false, 0, parse_ms(arg.substr(1))});
+      } else {
+        steps.push_back({true, parse_key(arg), 0});
+      }
+    }
+
     constexpr int kViewIntervalMs = 10;
-    const int ms = parse_ms(argv[3]);
     const bool live = isatty(STDOUT_FILENO);
     LiveView view;
-    Board board(argv[1], argv[2]);
+    Board board(argv[1], argv[2], argv[3]);
     Sericon sericon;
 
     static_assert(Board::kClockHz == Sericon::kClockHz);
-    for (int t = 0; t < ms; ++t) {
-      if (live && t % kViewIntervalMs == 0) {
-        view.update(sericon.screen());
+    int elapsed_ms = 0;
+    auto run = [&](int ms) {
+      for (int t = 0; t < ms; ++t) {
+        if (live && elapsed_ms++ % kViewIntervalMs == 0) {
+          view.update(sericon.screen());
+        }
+        for (int i = 0; i < Board::kClockHz / 1000; ++i) {
+          const bool to_sericon = board.uart3_tx();
+          const bool to_board = sericon.uart_tx();
+          board.tick(to_board);
+          sericon.tick(to_sericon);
+        }
       }
-      for (int i = 0; i < Board::kClockHz / 1000; ++i) {
-        const bool to_sericon = board.uart3_tx();
-        const bool to_board = sericon.uart_tx();
-        board.tick(to_board);
-        sericon.tick(to_sericon);
+    };
+
+    for (const Step& step : steps) {
+      if (step.is_key) {
+        sericon.key_report(step.key);
+        run(10);
+        sericon.key_report(0);
+        run(40);
+      } else {
+        run(step.ms);
       }
     }
 

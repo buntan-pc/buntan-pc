@@ -42,8 +42,8 @@ std::vector<uint32_t> read_hex(const std::string& path, size_t max_words) {
 
 } // namespace
 
-Board::Board(const std::string& pmem_hex, const std::string& dmem_hex)
-  : top_(std::make_unique<Vboard>()) {
+Board::Board(const std::string& pmem_hex, const std::string& dmem_hex, const std::string& sd_image)
+  : top_(std::make_unique<Vboard>()), sd_(sd_image) {
   top_->sys_clk = 0;
   top_->rst_n_raw = 0;
   top_->sw_n_raw = 1;
@@ -87,6 +87,26 @@ void Board::tick(bool uart3_rx) {
   top_->eval();
   top_->sys_clk = 1;
   top_->eval();
+  connect_sd();
+}
+
+// SPI（モード 0、MSB ファースト）の信号と、SdCard のバイト単位の送受信を変換する
+void Board::connect_sd() {
+  if (top_->tf_cs != sd_cs_) {
+    sd_cs_ = top_->tf_cs;
+    sd_bit_ = 0;
+    sd_.select(!sd_cs_);
+  }
+  if (top_->tf_sclk != sd_sclk_) {
+    sd_sclk_ = top_->tf_sclk;
+    if (sd_sclk_) {
+      sd_shift_ = sd_shift_ << 1 | top_->tf_mosi;
+    } else if (++sd_bit_ == 8) {
+      sd_bit_ = 0;
+      sd_.input(sd_shift_);
+    }
+  }
+  top_->tf_miso = sd_cs_ || (sd_.output() >> (7 - sd_bit_) & 1);
 }
 
 bool Board::uart3_tx() const {

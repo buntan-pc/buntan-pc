@@ -42,7 +42,7 @@ $(SERICON): $(SERICON_F) $(SERICON_EMU_SRC) sericon.h sericon.cpp sericon_main.c
 # sericon は、$(SERICON) のビルドで作られたライブラリとオブジェクトを使う。
 # Verilator はそれらの更新を検知せずビルドを省略するので、--no-skip-identical で省略を防ぐ。
 # main.sv の `include は $(BOARD_SRC) を起点とする。
-$(BUNTANPC): $(SERICON) $(BOARD_SV) ../cpu/common.sv board.h board.cpp buntanpc_main.cpp Makefile
+$(BUNTANPC): $(SERICON) $(BOARD_SV) ../cpu/common.sv board.h board.cpp sdcard.h sdcard.cpp buntanpc_main.cpp Makefile
 	mkdir -p $(@D)
 	verilator \
 		$(VERILATOR_FLAGS) --no-skip-identical \
@@ -51,7 +51,7 @@ $(BUNTANPC): $(SERICON) $(BOARD_SV) ../cpu/common.sv board.h board.cpp buntanpc_
 		--Mdir $(@D) -o $(@F) \
 		-CFLAGS "-std=c++17 -O2 -DVL_USER_WARN -I$(CURDIR)" \
 		$(BOARD_SV) \
-		$(abspath board.cpp buntanpc_main.cpp) \
+		$(abspath board.cpp sdcard.cpp buntanpc_main.cpp) \
 		$(abspath $(addprefix $(dir $(SERICON)), sericon.o Vsericon__ALL.a))
 
 .PHONY: dos
@@ -59,6 +59,7 @@ dos:
 	$(MAKE) -C ../ucc
 	$(MAKE) -C ../uas
 	$(MAKE) -C ../dos dos.s dos.pmem.hex dos.dmem.hex
+	$(MAKE) -C ../dos/apps edit.exe
 
 .PHONY: test
 test: $(SERICON) $(BUNTANPC) dos

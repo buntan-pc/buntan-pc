@@ -10,6 +10,7 @@
 
 #include <cstdio>
 #include <ostream>
+#include <stdexcept>
 #include <string_view>
 
 // Verilator の警告表示を置き換える（VL_USER_WARN で有効化）。
@@ -32,7 +33,29 @@ int memory_line(int line, int bottom_line) {
   return bottom_line + (line < last - bottom_line ? line + 1 : line - last);
 }
 
+uint8_t parse_hex_byte(const std::string& s) {
+  size_t used = 0;
+  unsigned long value = 0x100;
+  try {
+    value = std::stoul(s, &used, 16);
+  } catch (const std::logic_error&) {
+  }
+  if (value > 0xff || used != s.size()) {
+    throw std::runtime_error("invalid key: " + s);
+  }
+  return value;
+}
+
 } // namespace
+
+uint64_t parse_key(const std::string& s) {
+  const size_t plus = s.find('+');
+  if (plus == std::string::npos) {
+    return static_cast<uint64_t>(parse_hex_byte(s)) << 16;
+  }
+  return static_cast<uint64_t>(parse_hex_byte(s.substr(plus + 1))) << 16
+    | parse_hex_byte(s.substr(0, plus));
+}
 
 std::string Screen::line_text(int line) const {
   std::string text;

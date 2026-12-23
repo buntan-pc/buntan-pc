@@ -27,6 +27,9 @@ struct Screen {
   void print(std::ostream& out) const;
 };
 
+// "04" や "02+04"（修飾キー+キーコード、16 進）を、USB キーボードのレポートに変換する
+uint64_t parse_key(const std::string& s);
+
 // sericon の RTL を 1 クロックずつ動かす
 class Sericon {
 public:
