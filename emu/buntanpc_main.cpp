@@ -14,12 +14,13 @@
 #include <string>
 #include <vector>
 
+#include <poll.h>
 #include <unistd.h>
 
 namespace {
 
 const char kUsage[] =
-  "usage: buntanpc PMEM_HEX DMEM_HEX SD_IMAGE [KEY | @MS]...\n"
+  "usage: buntanpc PMEM_HEX DMEM_HEX SD_IMAGE [KEY | @MS | -]...\n"
   "\n"
   "PMEM_HEX と DMEM_HEX をメモリに書き込み、SD_IMAGE を SD カードとして起動する。\n"
   "続く引数を順に処理した後の、画面とカーソル位置（左上が 1;1）を出力する。\n"
@@ -27,7 +28,15 @@ const char kUsage[] =
   "SD_IMAGE には、動作中の書き込みがそのまま反映される。\n"
   "\n"
   "KEY はキーを押して離す（50 ミリ秒）。形式は sericon の引数と同じ。\n"
-  "@MS は実機の時間で MS ミリ秒待つ。\n";
+  "@MS は実機の時間で MS ミリ秒待つ。\n"
+  "- は、1 行に 1 つずつ書かれた KEY や @MS を標準入力から随時読んで処理する。\n"
+  "入力が無い間も動作を続け、入力が閉じられたら次の引数に進む。\n";
+
+struct Step {
+  enum { kKey, kWait, kStdin } kind;
+  uint64_t key;
+  int ms;
+};
 
 int parse_ms(const std::string& s) {
   size_t used = 0;
@@ -41,6 +50,47 @@ int parse_ms(const std::string& s) {
   }
   return value;
 }
+
+Step parse_step(const std::string& s) {
+  if (s == "-") {
+    return {Step::kStdin, 0, 0};
+  }
+  if (s[0] == '@') {
+    return {Step::kWait, 0, parse_ms(s.substr(1))};
+  }
+  return {Step::kKey, parse_key(s), 0};
+}
+
+// 標準入力が届くのを待たずに、行単位で読む
+class StdinReader {
+public:
+  // 1 行を読めたら true を返す
+  bool read_line(std::string& line) {
+    pollfd fd = {STDIN_FILENO, POLLIN, 0};
+    if (buf_.find('\n') == std::string::npos && !closed_ && poll(&fd, 1, 0) > 0) {
+      char data[256];
+      const ssize_t n = read(STDIN_FILENO, data, sizeof(data));
+      if (n > 0) {
+        buf_.append(data, n);
+      } else {
+        closed_ = true;
+      }
+    }
+    const size_t end = buf_.find('\n');
+    if (end == std::string::npos) {
+      return false;
+    }
+    line = buf_.substr(0, end);
+    buf_.erase(0, end + 1);
+    return true;
+  }
+
+  bool closed() const { return closed_; }
+
+private:
+  std::string buf_;
+  bool closed_ = false;
+};
 
 // 端末に画面を表示する。前回から変化があれば、同じ場所に画面全体を描き直す。
 class LiveView {
@@ -56,16 +106,40 @@ public:
     }
     shown_ = out.str();
     std::cout << "\x1b[?7l"; // 端末の幅を超える行を折り返さない
-    for (char c : shown_) {
-      if (c == '\n') {
-        std::cout << "\x1b[K"; // 前回の表示の残りを消す
-      }
-      std::cout << c;
+    for (int line = 0; line < Screen::kLines; ++line) {
+      print_line(screen.line_text(line),
+                 screen.cursor_visible && line == screen.cursor_line ? screen.cursor_column : -1);
     }
+    std::cout << shown_.substr(shown_.rfind("cursor: "));
     std::cout << "\x1b[?7h" << std::flush;
   }
 
 private:
+  // cursor_column（0 以上の場合）の文字を反転表示する
+  static void print_line(const std::string& text, int cursor_column) {
+    int column = 0;
+    for (size_t i = 0; i < text.size(); ++column) {
+      size_t end = i + 1;
+      while (end < text.size() && (text[end] & 0xc0) == 0x80) { // UTF-8 の後続バイト
+        ++end;
+      }
+      print_cell(text.substr(i, end - i), column == cursor_column);
+      i = end;
+    }
+    for (; column <= cursor_column; ++column) {
+      print_cell(" ", column == cursor_column);
+    }
+    std::cout << "\x1b[K\n"; // 前回の表示の残りを消す
+  }
+
+  static void print_cell(const std::string& c, bool reverse) {
+    if (reverse) {
+      std::cout << "\x1b[7m" << c << "\x1b[m";
+    } else {
+      std::cout << c;
+    }
+  }
+
   std::string shown_;
 };
 
@@ -77,19 +151,9 @@ int main(int argc, char** argv) {
     return 1;
   }
   try {
-    struct Step {
-      bool is_key;
-      uint64_t key;
-      int ms;
-    };
     std::vector<Step> steps;
     for (int i = 4; i < argc; ++i) {
-      const std::string arg = argv[i];
-      if (arg[0] == '@') {
-        steps.push_back({false, 0, parse_ms(arg.substr(1))});
-      } else {
-        steps.push_back({true, parse_key(arg), 0});
-      }
+      steps.push_back(parse_step(argv[i]));
     }
 
     constexpr int kViewIntervalMs = 10;
@@ -114,14 +178,30 @@ int main(int argc, char** argv) {
       }
     };
 
-    for (const Step& step : steps) {
-      if (step.is_key) {
+    auto process = [&](const Step& step) {
+      if (step.kind == Step::kKey) {
         sericon.key_report(step.key);
         run(10);
         sericon.key_report(0);
         run(40);
       } else {
         run(step.ms);
+      }
+    };
+
+    StdinReader input;
+    for (const Step& step : steps) {
+      if (step.kind != Step::kStdin) {
+        process(step);
+        continue;
+      }
+      while (!input.closed()) {
+        std::string line;
+        if (input.read_line(line)) {
+          process(parse_step(line));
+        } else {
+          run(1);
+        }
       }
     }
 

@@ -2,7 +2,9 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Kota UCHIDA
 """BuntanPC 全体のエミュレータで、DOS の起動からアプリでのファイル保存までを確認する。"""
+import os
 import pathlib
+import pty
 import struct
 import subprocess
 import tempfile
@@ -42,6 +44,29 @@ class BuntanPCTest(unittest.TestCase):
             image = sd.read_bytes()
         self.assertIn("File saved: a.txt (6 bytes)", out)
         self.assertEqual(read_file(image, b"A       TXT"), b"hi\nyo\n")
+
+    def test_interactive(self):
+        # 端末で打った文字が、入力を続けている間に画面に現れる
+        with tempfile.TemporaryDirectory() as d:
+            sd = pathlib.Path(d) / "sd.img"
+            sd.write_bytes(mksdimg.make_image({}))
+            pid, fd = pty.fork()
+            if pid == 0:
+                os.execl(EMU / "emu.sh", "emu.sh", sd)
+            try:
+                for expected, keys in ((b"\n> ", b"hi"), (b"\n> hi", b"\x04")):
+                    out = b""
+                    while expected not in out:
+                        out += os.read(fd, 4096)
+                    os.write(fd, keys)
+                while os.read(fd, 4096):
+                    pass
+            except OSError:  # 子プロセスが終了した
+                pass
+            os.close(fd)
+            _, status = os.waitpid(pid, 0)
+        self.assertEqual(status, 0)
+        self.assertIn(b"\n> hi", out)
 
 
 if __name__ == "__main__":

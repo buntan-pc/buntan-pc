@@ -4,6 +4,9 @@
 """端末でのキー入力を、sericon エミュレータの引数の形式に変換する。
 
 使い方: ./obj_dir/sericon/sericon $(./kbd2sericon.py)
+        ./kbd2sericon.py -i | ./obj_dir/buntanpc/buntanpc PMEM_HEX DMEM_HEX SD_IMAGE -
+
+-i を付けると、キーが押されるたびに 1 行ずつ出力する。
 
 Ctrl+D で入力を終える。Ctrl+C で中断する。
 """
@@ -61,7 +64,8 @@ def read_input(fd):
 
 
 def main():
-    if len(sys.argv) > 1:
+    interactive = sys.argv[1:] == ["-i"]
+    if len(sys.argv) > 1 and not interactive:
         print(__doc__.strip())
         return 0
 
@@ -70,21 +74,36 @@ def main():
     saved = termios.tcgetattr(fd)
     try:
         tty.setraw(fd)  # Ctrl+S なども文字として読む
-        os.write(fd, "キーを入力してください（Ctrl+D で終了）: ".encode())
+        if interactive:
+            # 同じ端末に画面を表示するエミュレータのために、出力の改行の変換は残す
+            mode = termios.tcgetattr(fd)
+            mode[1] = saved[1]
+            termios.tcsetattr(fd, termios.TCSADRAIN, mode)
+        else:
+            os.write(fd, "キーを入力してください（Ctrl+D で終了）: ".encode())
         while (s := read_input(fd)) not in ("", "\x04"):
             if s == "\x03":
                 return 130
             key = KEYS.get(s) or parse_sequence(s)
             if key is None:
-                os.write(fd, "[未対応]".encode())
+                if not interactive:
+                    os.write(fd, "[未対応]".encode())
                 continue
             mod, code = key
-            args.append(f"{mod:02x}+{code:02x}" if mod else f"{code:02x}")
-            os.write(fd, (s if s.isprintable() else f"[{args[-1]}]").encode())
+            arg = f"{mod:02x}+{code:02x}" if mod else f"{code:02x}"
+            if interactive:
+                os.write(sys.stdout.fileno(), f"{arg}\n".encode())
+                continue
+            args.append(arg)
+            os.write(fd, (s if s.isprintable() else f"[{arg}]").encode())
+    except BrokenPipeError:  # 出力先のエミュレータが終了した
+        return 1
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, saved)
-        os.write(fd, b"\n")
-    print(*args)
+        if not interactive:
+            os.write(fd, b"\n")
+    if not interactive:
+        print(*args)
     return 0
 
 
