@@ -14,13 +14,6 @@
 #include <stdexcept>
 #include <vector>
 
-namespace {
-
-constexpr size_t kPmemWords = 1 << 14;
-constexpr size_t kDmemWords = 1 << 13;
-constexpr size_t kDmemGvarStart = 0x100 / 2; // mcu_rev2.sv の DMEM_GVAR_START（ワード単位）
-
-// 1 行に 1 ワードが書かれた HEX ファイルを読む
 std::vector<uint32_t> read_hex(const std::string& path, size_t max_words) {
   std::ifstream file(path);
   if (!file) {
@@ -40,9 +33,7 @@ std::vector<uint32_t> read_hex(const std::string& path, size_t max_words) {
   return words;
 }
 
-} // namespace
-
-Board::Board(const std::string& pmem_hex, const std::string& dmem_hex, const std::string& sd_image)
+RtlBoard::RtlBoard(const std::string& pmem_hex, const std::string& dmem_hex, const std::string& sd_image)
   : top_(std::make_unique<Vboard>()), sd_(sd_image) {
   top_->sys_clk = 0;
   top_->rst_n_raw = 0;
@@ -77,11 +68,11 @@ Board::Board(const std::string& pmem_hex, const std::string& dmem_hex, const std
   top_->rst_n_raw = 1;
 }
 
-Board::~Board() {
+RtlBoard::~RtlBoard() {
   top_->final();
 }
 
-void Board::tick(bool uart3_rx) {
+void RtlBoard::tick(bool uart3_rx) {
   top_->uart3_rx = uart3_rx;
   top_->sys_clk = 0;
   top_->eval();
@@ -91,7 +82,7 @@ void Board::tick(bool uart3_rx) {
 }
 
 // SPI（モード 0、MSB ファースト）の信号と、SdCard のバイト単位の送受信を変換する
-void Board::connect_sd() {
+void RtlBoard::connect_sd() {
   if (top_->tf_cs != sd_cs_) {
     sd_cs_ = top_->tf_cs;
     sd_bit_ = 0;
@@ -109,6 +100,6 @@ void Board::connect_sd() {
   top_->tf_miso = sd_cs_ || (sd_.output() >> (7 - sd_bit_) & 1);
 }
 
-bool Board::uart3_tx() const {
+bool RtlBoard::uart3_tx() const {
   return top_->uart3_tx;
 }

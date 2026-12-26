@@ -32,12 +32,18 @@ def read_file(image, fn83):
 
 class BuntanPCTest(unittest.TestCase):
     def test_edit_and_save(self):
+        self.check_edit_and_save()
+
+    def test_edit_and_save_fast(self):
+        self.check_edit_and_save("--fast")
+
+    def check_edit_and_save(self, *options):
         with tempfile.TemporaryDirectory() as d:
             sd = pathlib.Path(d) / "sd.img"
             sd.write_bytes(mksdimg.make_image(
                 {"edit.exe": (DOS / "apps/edit.exe").read_bytes()}))
             out = subprocess.run(
-                [BUNTANPC, DOS / "dos.pmem.hex", DOS / "dos.dmem.hex", sd,
+                [BUNTANPC, *options, DOS / "dos.pmem.hex", DOS / "dos.dmem.hex", sd,
                  "@1000", *key_args("edit a.txt\r"),
                  "@1200", *key_args("hi\ryo\x13"), "@800"],  # \x13 = Ctrl+S（保存）
                 check=True, stdout=subprocess.PIPE).stdout.decode()

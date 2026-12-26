@@ -5,10 +5,12 @@
  * MCU と sericon を接続した、BuntanPC 全体のエミュレータ
  */
 #include "board.h"
+#include "fast_board.h"
 #include "sericon.h"
 
 #include <cstdint>
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -20,12 +22,13 @@
 namespace {
 
 const char kUsage[] =
-  "usage: buntanpc PMEM_HEX DMEM_HEX SD_IMAGE [KEY | @MS | -]...\n"
+  "usage: buntanpc [--fast] PMEM_HEX DMEM_HEX SD_IMAGE [KEY | @MS | -]...\n"
   "\n"
   "PMEM_HEX と DMEM_HEX をメモリに書き込み、SD_IMAGE を SD カードとして起動する。\n"
   "続く引数を順に処理した後の、画面とカーソル位置（左上が 1;1）を出力する。\n"
   "出力先が端末なら、途中の画面も随時表示する。\n"
   "SD_IMAGE には、動作中の書き込みがそのまま反映される。\n"
+  "--fast を付けると、MCU を RTL ではなく C++ の実装で動かす。\n"
   "\n"
   "KEY はキーを押して離す（50 ミリ秒）。形式は sericon の引数と同じ。\n"
   "@MS は実機の時間で MS ミリ秒待つ。\n"
@@ -146,6 +149,11 @@ private:
 } // namespace
 
 int main(int argc, char** argv) {
+  const bool fast = argc >= 2 && std::string(argv[1]) == "--fast";
+  if (fast) {
+    --argc;
+    ++argv;
+  }
   if (argc < 4) {
     std::cerr << kUsage;
     return 1;
@@ -159,7 +167,12 @@ int main(int argc, char** argv) {
     constexpr int kViewIntervalMs = 10;
     const bool live = isatty(STDOUT_FILENO);
     LiveView view;
-    Board board(argv[1], argv[2], argv[3]);
+    std::unique_ptr<Board> board;
+    if (fast) {
+      board = std::make_unique<FastBoard>(argv[1], argv[2], argv[3]);
+    } else {
+      board = std::make_unique<RtlBoard>(argv[1], argv[2], argv[3]);
+    }
     Sericon sericon;
 
     static_assert(Board::kClockHz == Sericon::kClockHz);
@@ -170,9 +183,9 @@ int main(int argc, char** argv) {
           view.update(sericon.screen());
         }
         for (int i = 0; i < Board::kClockHz / 1000; ++i) {
-          const bool to_sericon = board.uart3_tx();
+          const bool to_sericon = board->uart3_tx();
           const bool to_board = sericon.uart_tx();
-          board.tick(to_board);
+          board->tick(to_board);
           sericon.tick(to_sericon);
         }
       }

@@ -1,0 +1,9 @@
+// CPU の状態を比較するために C++ からアクセスするレジスタ
+`verilator_config
+public_flat_rw -module "cpu" -var "fp"
+public_flat_rw -module "cpu" -var "gp"
+public_flat_rw -module "cpu" -var "ip"
+public_flat_rw -module "cpu" -var "isr"
+public_flat_rw -module "cpu" -var "fpmin"
+public_flat_rw -module "cpu" -var "ien"
+public_flat_rw -module "stack" -var "data"

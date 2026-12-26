@@ -17,10 +17,15 @@ BOARD_SV  := $(BOARD_SRC)/src/main.sv $(addprefix ../cpu/, \
 	simple_timer.sv spi.sv i2c.sv) \
 	rtl/board.vlt rtl/board_stubs.sv
 
+# 変更の検出は make に任せる。Verilator 独自の検出によるビルドの省略は、
+# ライブラリの更新を見落としたり、ターゲットの日時が古いまま残ったりするので、--no-skip-identical で無効にする。
 VERILATOR_FLAGS := \
 	-Wno-fatal -Wno-lint -Wno-style \
 	-O3 --x-assign fast --x-initial fast \
-	--cc --exe --build -j 0
+	--cc --exe --build -j 0 --no-skip-identical
+
+TEST_CPU := obj_dir/cpu/test_cpu
+CPU_SV   := $(addprefix ../cpu/, cpu.sv alu.sv stack.sv signals.sv signalizer.sv decoder.sv)
 
 .PHONY: all
 all: $(SERICON) $(BUNTANPC) dos
@@ -40,19 +45,28 @@ $(SERICON): $(SERICON_F) $(SERICON_EMU_SRC) sericon.h sericon.cpp sericon_main.c
 		$(SERICON_EMU_SRC) $(abspath sericon.cpp sericon_main.cpp)
 
 # sericon は、$(SERICON) のビルドで作られたライブラリとオブジェクトを使う。
-# Verilator はそれらの更新を検知せずビルドを省略するので、--no-skip-identical で省略を防ぐ。
 # main.sv の `include は $(BOARD_SRC) を起点とする。
-$(BUNTANPC): $(SERICON) $(BOARD_SV) ../cpu/common.sv board.h board.cpp sdcard.h sdcard.cpp buntanpc_main.cpp Makefile
+$(BUNTANPC): $(SERICON) $(BOARD_SV) ../cpu/common.sv board.h board.cpp cpu.h fast_board.h fast_board.cpp sdcard.h sdcard.cpp buntanpc_main.cpp Makefile
 	mkdir -p $(@D)
 	verilator \
-		$(VERILATOR_FLAGS) --no-skip-identical \
+		$(VERILATOR_FLAGS) \
 		--top-module main --prefix Vboard \
 		-I$(BOARD_SRC) -I../cpu \
 		--Mdir $(@D) -o $(@F) \
 		-CFLAGS "-std=c++17 -O2 -DVL_USER_WARN -I$(CURDIR)" \
 		$(BOARD_SV) \
-		$(abspath board.cpp sdcard.cpp buntanpc_main.cpp) \
+		$(abspath board.cpp fast_board.cpp sdcard.cpp buntanpc_main.cpp) \
 		$(abspath $(addprefix $(dir $(SERICON)), sericon.o Vsericon__ALL.a))
+
+$(TEST_CPU): $(CPU_SV) ../cpu/common.sv rtl/cpu.vlt cpu.h test_cpu.cpp Makefile
+	mkdir -p $(@D)
+	verilator \
+		$(VERILATOR_FLAGS) \
+		--top-module cpu --prefix Vcpu \
+		-I../cpu \
+		--Mdir $(@D) -o $(@F) \
+		-CFLAGS "-std=c++17 -O2 -I$(CURDIR)" \
+		$(CPU_SV) rtl/cpu.vlt $(abspath test_cpu.cpp)
 
 .PHONY: dos
 dos:
@@ -62,7 +76,8 @@ dos:
 	$(MAKE) -C ../dos/apps edit.exe
 
 .PHONY: test
-test: $(SERICON) $(BUNTANPC) dos
+test: $(SERICON) $(BUNTANPC) $(TEST_CPU) dos
+	$(TEST_CPU)
 	python3 test_sericon.py
 	python3 test_buntanpc.py
 
