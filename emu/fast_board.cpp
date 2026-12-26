@@ -19,9 +19,9 @@ constexpr size_t kUart3RxQueueDepth = 4;
 FastBoard::FastBoard(const std::string& pmem_hex, const std::string& dmem_hex,
                      const std::string& sd_image)
   : uart3_tx(kUartByteClocks), uart3_rx(kUartByteClocks), sd_(sd_image) {
-  const auto pmem = read_hex(pmem_hex, kPmemWords);
+  const auto pmem = read_hex(pmem_hex, kPmemWords, 0x3ffff);
   std::copy(pmem.begin(), pmem.end(), pmem_.begin());
-  const auto dmem = read_hex(dmem_hex, kDmemWords - kDmemGvarStart);
+  const auto dmem = read_hex(dmem_hex, kDmemWords - kDmemGvarStart, 0xffff);
   std::copy(dmem.begin(), dmem.end(), dmem_.begin() + kDmemGvarStart);
 }
 

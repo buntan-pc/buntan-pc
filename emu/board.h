@@ -20,7 +20,7 @@ constexpr size_t kDmemWords = 1 << 13;
 constexpr size_t kDmemGvarStart = 0x100 / 2; // mcu_rev2.sv の DMEM_GVAR_START（ワード単位）
 
 // uas が出力した、1 行に 1 ワードが書かれた HEX ファイルを読む
-std::vector<uint32_t> read_hex(const std::string& path, size_t max_words);
+std::vector<uint32_t> read_hex(const std::string& path, size_t max_words, uint32_t max_value);
 
 // BuntanPC Board Rev.2 の RTL を 1 クロックずつ動かす
 class RtlBoard {

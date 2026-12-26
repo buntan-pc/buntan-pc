@@ -14,7 +14,7 @@
 #include <stdexcept>
 #include <vector>
 
-std::vector<uint32_t> read_hex(const std::string& path, size_t max_words) {
+std::vector<uint32_t> read_hex(const std::string& path, size_t max_words, uint32_t max_value) {
   std::ifstream file(path);
   if (!file) {
     throw std::runtime_error("cannot open: " + path);
@@ -22,13 +22,16 @@ std::vector<uint32_t> read_hex(const std::string& path, size_t max_words) {
   std::vector<uint32_t> words;
   uint32_t word;
   while (file >> std::hex >> word) {
+    if (words.size() >= max_words) {
+      throw std::runtime_error("too large: " + path);
+    }
+    if (word > max_value) {
+      throw std::runtime_error("word out of range: " + path);
+    }
     words.push_back(word);
   }
   if (!file.eof()) {
     throw std::runtime_error("invalid hex file: " + path);
-  }
-  if (words.size() > max_words) {
-    throw std::runtime_error("too large: " + path);
   }
   return words;
 }
@@ -55,11 +58,11 @@ RtlBoard::RtlBoard(const std::string& pmem_hex, const std::string& dmem_hex, con
   auto& dmem_lo = r.main__DOT__mcu__DOT__dmem__DOT__mem_lo;
   auto& dmem_hi = r.main__DOT__mcu__DOT__dmem__DOT__mem_hi;
 
-  const auto pmem_words = read_hex(pmem_hex, kPmemWords);
+  const auto pmem_words = read_hex(pmem_hex, kPmemWords, 0x3ffff);
   for (size_t i = 0; i < pmem_words.size(); ++i) {
     pmem[i] = pmem_words[i];
   }
-  const auto dmem_words = read_hex(dmem_hex, kDmemWords - kDmemGvarStart);
+  const auto dmem_words = read_hex(dmem_hex, kDmemWords - kDmemGvarStart, 0xffff);
   for (size_t i = 0; i < dmem_words.size(); ++i) {
     dmem_lo[kDmemGvarStart + i] = dmem_words[i] & 0xff;
     dmem_hi[kDmemGvarStart + i] = dmem_words[i] >> 8;
