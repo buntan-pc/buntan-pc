@@ -6,3 +6,12 @@ public_flat_rd -module "controller_top" -var "scrn_wr_pos_line"
 public_flat_rd -module "controller_top" -var "scrn_wr_pos_offset"
 public_flat_rd -module "controller_ScreenMemory" -var "mem"
 public_flat_rd -module "controller_ScreenMemory" -var "bottom_line"
+
+// UART をバイト単位で接続するために C++ から読み書きするもの
+public_flat_rw -module "controller_Uart" -var "rx_data"
+public_flat_rw -module "controller_Uart" -var "rx_full"
+public_flat_rd -module "controller_top" -var "uart_wr"
+public_flat_rd -module "controller_top" -var "uart_tx_data"
+// 処理が終わったことを確認するためのもの
+public_flat_rd -module "controller_top" -var "scrn_recv_state"
+public_flat_rd -module "controller_detect_key_press" -var "state"

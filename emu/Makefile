@@ -46,7 +46,7 @@ $(SERICON): $(SERICON_F) $(SERICON_EMU_SRC) sericon.h sericon.cpp sericon_main.c
 
 # sericon は、$(SERICON) のビルドで作られたライブラリとオブジェクトを使う。
 # main.sv の `include は $(BOARD_SRC) を起点とする。
-$(BUNTANPC): $(SERICON) $(BOARD_SV) ../cpu/common.sv board.h board.cpp cpu.h fast_board.h fast_board.cpp sdcard.h sdcard.cpp buntanpc_main.cpp Makefile
+$(BUNTANPC): $(SERICON) $(BOARD_SV) ../cpu/common.sv board.h board.cpp cpu.h fast_board.h fast_board.cpp uart_line.h system.h system.cpp sericon.h sdcard.h sdcard.cpp buntanpc_main.cpp Makefile
 	mkdir -p $(@D)
 	verilator \
 		$(VERILATOR_FLAGS) \
@@ -55,7 +55,7 @@ $(BUNTANPC): $(SERICON) $(BOARD_SV) ../cpu/common.sv board.h board.cpp cpu.h fas
 		--Mdir $(@D) -o $(@F) \
 		-CFLAGS "-std=c++17 -O2 -DVL_USER_WARN -I$(CURDIR)" \
 		$(BOARD_SV) \
-		$(abspath board.cpp fast_board.cpp sdcard.cpp buntanpc_main.cpp) \
+		$(abspath board.cpp fast_board.cpp system.cpp sdcard.cpp buntanpc_main.cpp) \
 		$(abspath $(addprefix $(dir $(SERICON)), sericon.o Vsericon__ALL.a))
 
 $(TEST_CPU): $(CPU_SV) ../cpu/common.sv rtl/cpu.vlt cpu.h test_cpu.cpp Makefile

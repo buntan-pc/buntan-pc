@@ -4,16 +4,17 @@
  *
  * MCU と sericon を接続した、BuntanPC 全体のエミュレータ
  */
-#include "board.h"
-#include "fast_board.h"
+#include "system.h"
 #include "sericon.h"
 
+#include <chrono>
 #include <cstdint>
 #include <iostream>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <poll.h>
@@ -28,12 +29,13 @@ const char kUsage[] =
   "続く引数を順に処理した後の、画面とカーソル位置（左上が 1;1）を出力する。\n"
   "出力先が端末なら、途中の画面も随時表示する。\n"
   "SD_IMAGE には、動作中の書き込みがそのまま反映される。\n"
-  "--fast を付けると、MCU を RTL ではなく C++ の実装で動かす。\n"
+  "--fast を付けると、MCU を C++ の実装で動かす高速版を使う。\n"
   "\n"
   "KEY はキーを押して離す（50 ミリ秒）。形式は sericon の引数と同じ。\n"
   "@MS は実機の時間で MS ミリ秒待つ。\n"
   "- は、1 行に 1 つずつ書かれた KEY や @MS を標準入力から随時読んで処理する。\n"
-  "入力が無い間も動作を続け、入力が閉じられたら次の引数に進む。\n";
+  "入力が無い間も動作を続け、入力が閉じられたら次の引数に進む。\n"
+  "この間は、実機より速く動かないように調整する。\n";
 
 struct Step {
   enum { kKey, kWait, kStdin } kind;
@@ -93,6 +95,28 @@ public:
 private:
   std::string buf_;
   bool closed_ = false;
+};
+
+// 対話操作の間、実機の速さを超えないように調整する。
+// 全速で動かすと、時間を計るアプリが速く進みすぎ、キー入力を待つだけの間もパソコンの CPU を使い切ってしまう。
+class Pacer {
+public:
+  // 実機の時間で 1 ミリ秒分動かすたびに呼ぶ
+  void wait_1ms() {
+    next_ += std::chrono::milliseconds(1);
+    const auto now = Clock::now();
+    if (now < next_) {
+      std::this_thread::sleep_until(next_);
+    } else if (now - next_ > kMaxDelay) {
+      next_ = now; // 小さな遅れは後で取り戻すが、大きく遅れたら諦める
+    }
+  }
+
+private:
+  using Clock = std::chrono::steady_clock;
+  static constexpr std::chrono::milliseconds kMaxDelay{100};
+
+  Clock::time_point next_ = Clock::now();
 };
 
 // 端末に画面を表示する。前回から変化があれば、同じ場所に画面全体を描き直す。
@@ -167,35 +191,28 @@ int main(int argc, char** argv) {
     constexpr int kViewIntervalMs = 10;
     const bool live = isatty(STDOUT_FILENO);
     LiveView view;
-    std::unique_ptr<Board> board;
-    if (fast) {
-      board = std::make_unique<FastBoard>(argv[1], argv[2], argv[3]);
-    } else {
-      board = std::make_unique<RtlBoard>(argv[1], argv[2], argv[3]);
-    }
-    Sericon sericon;
+    const std::unique_ptr<System> system =
+      (fast ? make_fast_system : make_rtl_system)(argv[1], argv[2], argv[3]);
 
-    static_assert(Board::kClockHz == Sericon::kClockHz);
     int elapsed_ms = 0;
+    Pacer* pacer = nullptr; // 速さを調整する間だけ設定する
     auto run = [&](int ms) {
       for (int t = 0; t < ms; ++t) {
         if (live && elapsed_ms++ % kViewIntervalMs == 0) {
-          view.update(sericon.screen());
+          view.update(system->screen());
         }
-        for (int i = 0; i < Board::kClockHz / 1000; ++i) {
-          const bool to_sericon = board->uart3_tx();
-          const bool to_board = sericon.uart_tx();
-          board->tick(to_board);
-          sericon.tick(to_sericon);
+        system->run_1ms();
+        if (pacer) {
+          pacer->wait_1ms();
         }
       }
     };
 
     auto process = [&](const Step& step) {
       if (step.kind == Step::kKey) {
-        sericon.key_report(step.key);
+        system->key_report(step.key);
         run(10);
-        sericon.key_report(0);
+        system->key_report(0);
         run(40);
       } else {
         run(step.ms);
@@ -208,6 +225,8 @@ int main(int argc, char** argv) {
         process(step);
         continue;
       }
+      Pacer stdin_pacer;
+      pacer = &stdin_pacer;
       while (!input.closed()) {
         std::string line;
         if (input.read_line(line)) {
@@ -216,12 +235,13 @@ int main(int argc, char** argv) {
           run(1);
         }
       }
+      pacer = nullptr;
     }
 
     if (live) {
-      view.update(sericon.screen());
+      view.update(system->screen());
     } else {
-      sericon.screen().print(std::cout);
+      system->screen().print(std::cout);
     }
     return 0;
   } catch (const std::exception& e) {

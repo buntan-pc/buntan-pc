@@ -26,6 +26,9 @@ void vl_warn(const char* filename, int linenum, const char*, const char* msg) {
 
 namespace {
 
+// 1 バイトの受信や 1 回のキー入力の処理に十分なクロック数。最長は行の消去の約 130 クロック。
+constexpr int kEventClocks = 256;
+
 // ScreenMemory はリングバッファなので、画面上の行をメモリ上の行に変換する。
 // 計算式は scrn_mem.veryl の mem_line_dvi と同じ。
 int memory_line(int line, int bottom_line) {
@@ -126,6 +129,34 @@ void Sericon::key_report(uint64_t report) {
   r.controller_top__DOT__usb_inst__DOT__emu_key_report_v = 1;
   tick(1);
   r.controller_top__DOT__usb_inst__DOT__emu_key_report_v = 0;
+}
+
+void Sericon::receive_byte(uint8_t value) {
+  auto& r = *top_->rootp;
+  r.controller_top__DOT__uart3b__DOT__rx_data = value;
+  r.controller_top__DOT__uart3b__DOT__rx_full = 1;
+  for (int i = 0; i < kEventClocks; ++i) {
+    tick(1);
+  }
+  if (r.controller_top__DOT__scrn_recv_state != 0) { // 0 = idle
+    throw std::logic_error("sericon: kEventClocks is too small for a received byte");
+  }
+}
+
+std::vector<uint8_t> Sericon::key_report_to_bytes(uint64_t report) {
+  auto& r = *top_->rootp;
+  std::vector<uint8_t> bytes;
+  key_report(report);
+  for (int i = 0; i < kEventClocks; ++i) {
+    tick(1);
+    if (r.controller_top__DOT__uart_wr) {
+      bytes.push_back(r.controller_top__DOT__uart_tx_data);
+    }
+  }
+  if (r.controller_top__DOT__usb_inst__DOT__detect_key_press__DOT__state != 0) { // 0 = Init
+    throw std::logic_error("sericon: kEventClocks is too small for a key report");
+  }
+  return bytes;
 }
 
 Screen Sericon::screen() const {

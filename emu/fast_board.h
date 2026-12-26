@@ -7,6 +7,7 @@
 #include "board.h"
 #include "cpu.h"
 #include "sdcard.h"
+#include "uart_line.h"
 
 #include <array>
 #include <cstdint>
@@ -17,12 +18,18 @@
 //
 // 何も接続されていない周辺機能のうち、UART1、UART2、I2C は送信だけでき、応答は無い。
 // ADC とユーザーフラッシュは、常に 0 が読める。
-class FastBoard : public Board {
+class FastBoard {
 public:
   FastBoard(const std::string& pmem_hex, const std::string& dmem_hex, const std::string& sd_image);
 
-  void tick(bool uart3_rx) override;
-  bool uart3_tx() const override;
+  // 1 命令を実行する
+  void step();
+
+  // 起動からのクロック数
+  uint64_t clock() const { return clock_; }
+
+  // UART3 の送信（MCU から外へ）と受信。送受信が完了した時刻に、相手がバイトを受け取れるようになる。
+  UartLine uart3_tx, uart3_rx;
 
 private:
   // CPU から見たバス
@@ -36,7 +43,6 @@ private:
 
   uint16_t read_io(uint16_t addr);
   void write_io(uint16_t addr, uint16_t data);
-  void receive_uart3(bool rx);
 
   Cpu cpu_;
   std::array<uint32_t, kPmemWords> pmem_{};
@@ -51,15 +57,10 @@ private:
   bool timer_ie_ = false;
 
   // 送信中なら、_ready_at_ は未来の時刻になる
-  uint64_t uart1_ready_at_ = 0, uart2_ready_at_ = 0, uart3_ready_at_ = 0, spi_ready_at_ = 0;
+  uint64_t uart1_ready_at_ = 0, uart2_ready_at_ = 0, spi_ready_at_ = 0;
   bool uart1_ie_ = false, uart23_ie_ = false;
 
-  uint64_t uart3_tx_start_at_ = 0;
-  uint16_t uart3_tx_frame_ = 0; // スタートビットとストップビットを含む 10 ビット
   std::deque<uint8_t> uart3_rx_queue_;
-  int uart3_rx_bit_ = -1; // 受信済みのビット数。受信中でなければ -1
-  uint8_t uart3_rx_shift_ = 0;
-  uint64_t uart3_rx_sample_at_ = 0;
 
   SdCard sd_;
   bool spi_cs_ = true;
