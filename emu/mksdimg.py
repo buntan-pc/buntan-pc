@@ -40,6 +40,8 @@ def fn83(name):
 
 def make_image(files):
     """files は {ファイル名: 内容}"""
+    if len(files) > BPB_RootEntCnt:
+        raise ValueError("ファイル数が多すぎてルートディレクトリに収まりません")
     image = bytearray(SD_SECTORS * BPB_BytsPerSec)
 
     # MBR。DOS が認識する FAT16（LBA）のパーティションを 1 つ置く。
