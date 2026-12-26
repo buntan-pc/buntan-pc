@@ -29,6 +29,7 @@ FirstFATSector = PartitionSector + BPB_RsvdSecCnt
 RootEntSector = FirstFATSector + BPB_NumFATs * BPB_FATSz16
 FirstDataSector = RootEntSector + BPB_RootEntCnt * 32 // BPB_BytsPerSec
 BytsPerClus = BPB_SecPerClus * BPB_BytsPerSec
+TotalClusters = (SD_SECTORS - FirstDataSector) // BPB_SecPerClus
 
 
 def fn83(name):
@@ -65,10 +66,10 @@ def make_image(files):
                          fn83(name), 0x20, first, len(data))
         if data:
             offset = FirstDataSector * BPB_BytsPerSec + (first - 2) * BytsPerClus
-            if offset + len(data) > len(image):
+            last = first + (len(data) - 1) // BytsPerClus
+            if last >= TotalClusters + 2:
                 raise ValueError("ファイルがイメージに収まりません")
             image[offset:offset + len(data)] = data
-            last = first + (len(data) - 1) // BytsPerClus
             fat += [*range(first + 1, last + 1), 0xffff]
     for i in range(BPB_NumFATs):
         struct.pack_into(f"<{len(fat)}H", image, (FirstFATSector + i * BPB_FATSz16) * BPB_BytsPerSec, *fat)
