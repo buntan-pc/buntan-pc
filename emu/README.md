@@ -2,7 +2,6 @@
 
 BuntanPC をパソコン上で動かすためのエミュレータです。
 BuntanPC Board Rev.2 と sericon を模擬します。
-実装計画は [PLAN.md](PLAN.md) を参照してください。
 
 ## 目的
 
