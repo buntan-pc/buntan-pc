@@ -56,8 +56,13 @@ class BuntanPCTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             sd = pathlib.Path(d) / "sd.img"
             sd.write_bytes(mksdimg.make_image({}))
+            # テスト中に音を鳴らさないよう、受け取った音を捨てるだけの pacat に差し替える
+            pacat = pathlib.Path(d) / "pacat"
+            pacat.write_text("#!/bin/sh\nexec cat >/dev/null\n")
+            pacat.chmod(0o755)
             pid, fd = pty.fork()
             if pid == 0:
+                os.environ["PATH"] = f"{d}:{os.environ['PATH']}"
                 os.execl(EMU / "emu.sh", "emu.sh", sd)
             try:
                 for expected, keys in ((b"\n> ", b"hi"), (b"\n> hi", b"\x04")):

@@ -28,6 +28,9 @@ public:
   // 起動からのクロック数
   uint64_t clock() const { return clock_; }
 
+  // 圧電スピーカの信号（GPIO の bit 6）
+  bool beep() const { return dmem_[0x82 >> 1] >> 6 & 1; }
+
   // UART3 の送信（MCU から外へ）と受信。送受信が完了した時刻に、相手がバイトを受け取れるようになる。
   UartLine uart3_tx, uart3_rx;
 

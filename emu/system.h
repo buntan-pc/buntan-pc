@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
 // BuntanPC Board と sericon を UART でつないだ、システム全体
 class System {
@@ -22,6 +23,9 @@ public:
   virtual void key_report(uint64_t report) = 0;
 
   virtual Screen screen() const = 0;
+
+  // 直前の run_1ms() の間に圧電スピーカが鳴らした波形（Speaker::kSampleRate）
+  virtual const std::vector<int16_t>& sound() const = 0;
 };
 
 // RTL 忠実版：MCU と sericon の RTL を 1 クロックずつ動かし、UART の信号で接続する。

@@ -31,6 +31,7 @@ public:
 
   void tick(bool uart3_rx);
   bool uart3_tx() const;
+  bool beep() const; // 圧電スピーカの信号（GPIO の bit 6）
 
 private:
   void connect_sd();

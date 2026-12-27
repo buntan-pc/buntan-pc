@@ -6,18 +6,25 @@
  */
 #include "system.h"
 #include "sericon.h"
+#include "speaker.h"
 
+#include <algorithm>
 #include <chrono>
+#include <csignal>
 #include <cstdint>
+#include <cstdio>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
 
+#include <fcntl.h>
 #include <poll.h>
+#include <sys/ioctl.h>
 #include <unistd.h>
 
 namespace {
@@ -35,7 +42,8 @@ const char kUsage[] =
   "@MS は実機の時間で MS ミリ秒待つ。\n"
   "- は、1 行に 1 つずつ書かれた KEY や @MS を標準入力から随時読んで処理する。\n"
   "入力が無い間も動作を続け、入力が閉じられたら次の引数に進む。\n"
-  "この間は、実機より速く動かないように調整する。\n";
+  "この間は、実機より速く動かないように調整する。\n"
+  "さらに、圧電スピーカの音を pacat コマンドで鳴らす。\n";
 
 struct Step {
   enum { kKey, kWait, kStdin } kind;
@@ -119,6 +127,52 @@ private:
   Clock::time_point next_ = Clock::now();
 };
 
+// 圧電スピーカの音を pacat コマンドで鳴らす。pacat が使えなければ何もしない。
+class SoundPlayer {
+public:
+  SoundPlayer() {
+    std::signal(SIGPIPE, SIG_IGN); // pacat が終了していても、エミュレータは動作を続ける
+    const std::string command = "exec pacat --raw --format=s16ne --channels=1 --latency-msec=50 --rate="
+      + std::to_string(Speaker::kSampleRate) + " >/dev/null 2>&1";
+    pipe_ = popen(command.c_str(), "w");
+    if (pipe_) {
+      fcntl(fileno(pipe_), F_SETFL, O_NONBLOCK); // 音の再生が滞っても、エミュレータを止めない
+    }
+  }
+
+  ~SoundPlayer() {
+    if (pipe_) {
+      pclose(pipe_);
+    }
+  }
+
+  SoundPlayer(const SoundPlayer&) = delete;
+  SoundPlayer& operator=(const SoundPlayer&) = delete;
+
+  void play(const std::vector<int16_t>& samples) {
+    if (!pipe_) {
+      return;
+    }
+    // pacat の起動待ちなどで再生が遅れているときは、無音の部分を省いて追いつく
+    int queued_bytes = 0;
+    ioctl(fileno(pipe_), FIONREAD, &queued_bytes);
+    if (queued_bytes > kMaxQueuedBytes) {
+      const bool silent = std::all_of(samples.begin(), samples.end(), [](int16_t v) { return v == 0; });
+      if (silent) {
+        return;
+      }
+    }
+    // 書き込めなかった音は捨てる
+    [[maybe_unused]] const ssize_t n =
+      write(fileno(pipe_), samples.data(), samples.size() * sizeof(samples[0]));
+  }
+
+private:
+  static constexpr int kMaxQueuedBytes = Speaker::kSampleRate / 1000 * sizeof(int16_t) * 20; // 20 ミリ秒分
+
+  FILE* pipe_;
+};
+
 // 端末に画面を表示する。前回から変化があれば、同じ場所に画面全体を描き直す。
 class LiveView {
 public:
@@ -195,13 +249,18 @@ int main(int argc, char** argv) {
       (fast ? make_fast_system : make_rtl_system)(argv[1], argv[2], argv[3]);
 
     int elapsed_ms = 0;
-    Pacer* pacer = nullptr; // 速さを調整する間だけ設定する
+    // 対話操作の間だけ用意する
+    std::optional<Pacer> pacer;
+    std::optional<SoundPlayer> player;
     auto run = [&](int ms) {
       for (int t = 0; t < ms; ++t) {
         if (live && elapsed_ms++ % kViewIntervalMs == 0) {
           view.update(system->screen());
         }
         system->run_1ms();
+        if (player) {
+          player->play(system->sound());
+        }
         if (pacer) {
           pacer->wait_1ms();
         }
@@ -225,8 +284,8 @@ int main(int argc, char** argv) {
         process(step);
         continue;
       }
-      Pacer stdin_pacer;
-      pacer = &stdin_pacer;
+      player.emplace();
+      pacer.emplace();
       while (!input.closed()) {
         std::string line;
         if (input.read_line(line)) {
@@ -235,7 +294,8 @@ int main(int argc, char** argv) {
           run(1);
         }
       }
-      pacer = nullptr;
+      pacer.reset();
+      player.reset();
     }
 
     if (live) {

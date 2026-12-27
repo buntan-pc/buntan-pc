@@ -106,3 +106,7 @@ void RtlBoard::connect_sd() {
 bool RtlBoard::uart3_tx() const {
   return top_->uart3_tx;
 }
+
+bool RtlBoard::beep() const {
+  return top_->gpio >> 6 & 1;
+}
