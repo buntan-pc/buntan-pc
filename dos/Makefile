@@ -4,11 +4,7 @@ ASM = ../uas/as
 all: Makefile
 	make -r dos.exe
 
-dos.dmem.hex: dos.hexfile
-dos.pmem.hex: dos.hexfile
-testram.dmem.hex: testram.hexfile
-testram.pmem.hex: testram.hexfile
-%.hexfile: %.s Makefile
+%.pmem.hex %.dmem.hex: %.s Makefile
 	$(ASM) --pmem $*.pmem.hex --dmem $*.dmem.hex $<
 
 %.exe: %.s Makefile
