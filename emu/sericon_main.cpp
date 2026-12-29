@@ -106,7 +106,7 @@ int main(int argc, char** argv) {
       sericon.key_report(key);
       uart.run(kByteClocks * 2); // 送信が終わるまで待つ
       sericon.key_report(0);
-      uart.run(kByteClocks);
+      uart.run(kByteClocks * 2);
     }
 
     sericon.screen().print(std::cout);

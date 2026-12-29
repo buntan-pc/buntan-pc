@@ -10,6 +10,7 @@
 
 #include <cstdio>
 #include <ostream>
+#include <sstream>
 #include <stdexcept>
 #include <string_view>
 
@@ -26,8 +27,9 @@ void vl_warn(const char* filename, int linenum, const char*, const char* msg) {
 
 namespace {
 
-// 1 バイトの受信や 1 回のキー入力の処理に十分なクロック数。最長は行の消去の約 130 クロック。
-constexpr int kEventClocks = 256;
+// 1 バイトの受信や 1 回のキー入力の処理に十分なクロック数。
+// 最長は、押していた 6 キーが別の 6 キーに入れ替わるときの約 280 クロック。
+constexpr int kEventClocks = 512;
 
 // ScreenMemory はリングバッファなので、画面上の行をメモリ上の行に変換する。
 // 計算式は scrn_mem.veryl の mem_line_dvi と同じ。
@@ -58,6 +60,19 @@ uint64_t parse_key(const std::string& s) {
   }
   return static_cast<uint64_t>(parse_hex_byte(s.substr(plus + 1))) << 16
     | parse_hex_byte(s.substr(0, plus));
+}
+
+uint64_t parse_report(const std::string& s) {
+  uint64_t report = 0;
+  std::istringstream in(s);
+  std::string byte;
+  for (int i = 0; std::getline(in, byte, '+'); ++i) {
+    if (i > 6) {
+      throw std::runtime_error("too many keys: " + s);
+    }
+    report |= static_cast<uint64_t>(parse_hex_byte(byte)) << (i == 0 ? 0 : 8 * (i + 1));
+  }
+  return report;
 }
 
 std::string Screen::line_text(int line) const {
@@ -153,7 +168,7 @@ std::vector<uint8_t> Sericon::key_report_to_bytes(uint64_t report) {
       bytes.push_back(r.controller_top__DOT__uart_tx_data);
     }
   }
-  if (r.controller_top__DOT__usb_inst__DOT__detect_key_press__DOT__state != 0) { // 0 = Init
+  if (r.controller_top__DOT__usb_inst__DOT__detect_key_press__DOT__phase != 0) { // 0 = Init
     throw std::logic_error("sericon: kEventClocks is too small for a key report");
   }
   return bytes;

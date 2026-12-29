@@ -48,7 +48,8 @@ class SericonTest(unittest.TestCase):
     def test_keys(self):
         # a, Shift+a, Ctrl+s, 上矢印
         _, _, uart_tx = run(keys=["04", "02+04", "01+16", "52"])
-        self.assertEqual(uart_tx, b"aA\x13\x1c")
+        # 離したときは最上位ビットが 1 になる
+        self.assertEqual(uart_tx, b"a\xe1A\xc1\x13\x93\x1c\x9c")
 
     def test_kbd2sericon(self):
         # 端末で打った文字が、キーコードを経て元の文字として送信される
@@ -68,7 +69,30 @@ class SericonTest(unittest.TestCase):
         os.close(fd)
         os.waitpid(pid, 0)
         uart_tx = out.decode().rsplit("uart_tx:", 1)[1]
-        self.assertEqual(bytes.fromhex(uart_tx), typed[:95] + b"\n\t\b\x13\x1c")
+        pressed = bytes(c for c in bytes.fromhex(uart_tx) if c < 0x80)
+        self.assertEqual(pressed, typed[:95] + b"\n\t\b\x13\x1c")
+
+    def test_kbd2sericon_release(self):
+        # a を押し続け、押したまま Shift+b を押し、a、b の順に離す。
+        # シーケンスは WezTerm 20260829 に合わせた。
+        # この WezTerm は、仕様と異なり、キーリピートを REPEAT ではなく PRESS として送ってくる。
+        typed = (b"\x1b[97;1;97u" b"\x1b[97;1;97u" b"\x1b[98:66;2;66u"
+                 b"\x1b[97;1:3u" b"\x1b[98;1:3u" b"\x1b[100;5u")
+        r, w = os.pipe()
+        pid, fd = pty.fork()
+        if pid == 0:
+            os.dup2(w, 1)
+            os.execl(EMU / "kbd2sericon.py", "kbd2sericon.py", "-i")
+        os.close(w)
+        out = b""
+        while b"u" not in out:  # 端末の設定が済むのを待つ
+            out += os.read(fd, 1024)
+        os.write(fd, typed)
+        with open(r) as f:
+            lines = f.read().split()
+        os.close(fd)
+        os.waitpid(pid, 0)
+        self.assertEqual(lines, ["=00+04", "=02+04+05", "=02+05", "=00"])
 
 
 if __name__ == "__main__":

@@ -1132,17 +1132,17 @@ module usb_host #(
         DevAuthState::WaitChar0,DevAuthState::WaitChar1: {
           if ~dev_en {
             dev_auth_state = DevAuthState::WaitInitialized;
-          } else if key_req_pulse {
+          } else if key_req_pulse && key_ascii[7] == 0 {
             let input_char : bit<8> = if key_ascii >= 8'h60 // 小文字だったら
                                       ? key_ascii - 8'h20   // 大文字へ
                                       : key_ascii;
             if input_char != challenge_char {
               dev_auth_state = DevAuthState::Failed;
             } else {
-            dev_auth_state = case dev_auth_state {
-              DevAuthState::WaitChar0: DevAuthState::GenChar1,
-              default:                 DevAuthState::Authorized,
-            };
+              dev_auth_state = case dev_auth_state {
+                DevAuthState::WaitChar0: DevAuthState::GenChar1,
+                default:                 DevAuthState::Authorized,
+              };
             }
           }
         }

@@ -30,7 +30,7 @@
 namespace {
 
 const char kUsage[] =
-  "usage: buntanpc [--fast] PMEM_HEX DMEM_HEX SD_IMAGE [KEY | @MS | -]...\n"
+  "usage: buntanpc [--fast] PMEM_HEX DMEM_HEX SD_IMAGE [KEY | =REPORT | @MS | -]...\n"
   "\n"
   "PMEM_HEX と DMEM_HEX をメモリに書き込み、SD_IMAGE を SD カードとして起動する。\n"
   "続く引数を順に処理した後の、画面とカーソル位置（左上が 1;1）を出力する。\n"
@@ -39,14 +39,16 @@ const char kUsage[] =
   "--fast を付けると、MCU を C++ の実装で動かす高速版を使う。\n"
   "\n"
   "KEY はキーを押して離す（50 ミリ秒）。形式は sericon の引数と同じ。\n"
+  "=REPORT は押しているキーの組を MOD+KEY+KEY... の形で指定する。次の =REPORT まで押し続ける。\n"
+  "  例: =00+04 =00+04+05 =00 は、a を押し、b も押し、両方を離す。\n"
   "@MS は実機の時間で MS ミリ秒待つ。\n"
-  "- は、1 行に 1 つずつ書かれた KEY や @MS を標準入力から随時読んで処理する。\n"
+  "- は、1 行に 1 つずつ書かれた KEY、=REPORT、@MS を標準入力から随時読んで処理する。\n"
   "入力が無い間も動作を続け、入力が閉じられたら次の引数に進む。\n"
   "この間は、実機より速く動かないように調整する。\n"
   "さらに、圧電スピーカの音を pacat コマンドで鳴らす。\n";
 
 struct Step {
-  enum { kKey, kWait, kStdin } kind;
+  enum { kKey, kReport, kWait, kStdin } kind;
   uint64_t key;
   int ms;
 };
@@ -67,6 +69,9 @@ int parse_ms(const std::string& s) {
 Step parse_step(const std::string& s) {
   if (s == "-") {
     return {Step::kStdin, 0, 0};
+  }
+  if (s[0] == '=') {
+    return {Step::kReport, parse_report(s.substr(1)), 0};
   }
   if (s[0] == '@') {
     return {Step::kWait, 0, parse_ms(s.substr(1))};
@@ -273,6 +278,9 @@ int main(int argc, char** argv) {
         run(10);
         system->key_report(0);
         run(40);
+      } else if (step.kind == Step::kReport) {
+        system->key_report(step.key);
+        run(10);
       } else {
         run(step.ms);
       }

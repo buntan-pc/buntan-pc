@@ -83,101 +83,120 @@ module detect_key_press(
   }
 
   // キー検出機構の状態
-  enum State {
+  enum Phase {
     Init,
-    LoadCur,
-    CheckCur,
-    LoadPrev,
-    CheckPrev,
+    LoadTarget,
+    CheckTarget,
+    LoadCompare,
+    CheckCompare,
     Compare,
     Detect,
     CtrlKey,
     Done, // キー検出終了
   }
+  enum State {
+    DetectPress,
+    DetectRelease,
+  }
 
+  var phase : Phase;
   var state : State;
-  var key_cur_ind : bit<3>;  // 今回受信したレポートにおけるインデックス
-  var key_prev_ind : bit<3>; // 前回受信したレポートにおけるインデックス
-  var key_cur : u8;  // 押下されたかどうかを判定するキーコード
-  var key_prev : u8; // 前回受信したレポートから抜き出した 1 バイト
+  var key_tgt_ind : bit<3>;  // 検出対象レポートにおけるインデックス
+  var key_cmp_ind : bit<3>;  // 比較対象レポートにおけるインデックス
+  var key_tgt : u8;  // 押下されたかどうかを判定するキーコード
+  var key_cmp : u8; // 前回受信したレポートから抜き出した 1 バイト
+
+  let key_report_tgt : bit<64> =
+    if state == State::DetectPress ? key_report_cur : key_report_prev;
+  let key_report_cmp : bit<64> =
+    if state == State::DetectPress ? key_report_prev : key_report_cur;
 
   always_ff (clk, rst_n) {
     if_reset {
-      state = State::Init;
-      key_cur_ind = 0;
-      key_prev_ind = 0;
-      key_cur = 0;
-      key_prev = 0;
+      phase = Phase::Init;
+      state = State::DetectPress;
+      key_tgt_ind = 0;
+      key_cmp_ind = 0;
+      key_tgt = 0;
+      key_cmp = 0;
       key_ascii_req = 0;
     } else {
       done = 0;
 
-      case state {
-        State::Init: {
-          key_cur_ind = 2;
+      case phase {
+        Phase::Init: {
+          key_tgt_ind = 2;
           if start {
-            state = State::LoadCur;
+            phase = Phase::LoadTarget;
+            state = State::DetectPress;
           }
         }
 
-        State::LoadCur: {
-          key_cur = key_report_cur[8*key_cur_ind +: 8];
-          key_cur_ind += 1;
-          key_prev_ind = 2;
-          state = State::CheckCur;
+        Phase::LoadTarget: {
+          key_tgt = key_report_tgt[8*key_tgt_ind +: 8];
+          key_tgt_ind += 1;
+          key_cmp_ind = 2;
+          phase = Phase::CheckTarget;
         }
 
-        State::CheckCur: {
-          state = switch {
-            key_cur_ind == 1 || key_cur == 0: State::Done,
-            default:                          State::LoadPrev,
+        Phase::CheckTarget: {
+          phase = switch {
+            key_tgt_ind == 1 || key_tgt == 0: Phase::Done,
+            default:                          Phase::LoadCompare,
           };
         }
 
-        State::LoadPrev: {
-          key_prev = key_report_prev[8*key_prev_ind +: 8];
-          key_prev_ind += 1;
-          state = State::CheckPrev;
+        Phase::LoadCompare: {
+          key_cmp = key_report_cmp[8*key_cmp_ind +: 8];
+          key_cmp_ind += 1;
+          phase = Phase::CheckCompare;
         }
 
-        State::CheckPrev: {
-          state = switch {
-            // prev リストを走査しきったので、押下判定とする
-            key_prev_ind == 1 || key_prev == 0: State::Detect,
+        Phase::CheckCompare: {
+          phase = switch {
+            // cmp リストを走査しきったので、キー状態の変化が確定
+            key_cmp_ind == 1 || key_cmp == 0: Phase::Detect,
 
-            default:                            State::Compare,
+            default:                          Phase::Compare,
           };
         }
 
-        State::Compare: {
-          if key_cur == key_prev {
-            // 継続的な押下状態なら、押下を検出しない
-            state = State::LoadCur;
+        Phase::Compare: {
+          if key_tgt == key_cmp {
+            // 継続的な押下状態なら無視する
+            phase = Phase::LoadTarget;
           } else {
-            // prev リストの次のキーを試す
-            state = State::LoadPrev;
+            // cmp リストの次のキーを試す
+            phase = Phase::LoadCompare;
           }
         }
 
-        State::Detect: {
-          let ctrl  : bit = key_report_cur[0] | key_report_cur[4];
-          let shift : bit = key_report_cur[1] | key_report_cur[5];
+        Phase::Detect: {
+          let ctrl  : bit = key_report_tgt[0] | key_report_tgt[4];
+          let shift : bit = key_report_tgt[1] | key_report_tgt[5];
           key_ascii = switch {
-            ctrl: case key_cur {
+            ctrl: case key_tgt {
               8'h1B /* X */: 8'h18, // CAN (Cancel)
               8'h16 /* S */: 8'h13, // DC3
               default: '0,
             },
-            shift: usage_id_to_ascii_map_shifted[key_cur],
-            default: usage_id_to_ascii_map[key_cur],
-          };
+            shift: usage_id_to_ascii_map_shifted[key_tgt],
+            default: usage_id_to_ascii_map[key_tgt],
+          } | (if state == State::DetectRelease ? 8'h80 : 8'h00);
           key_ascii_req = ~key_ascii_req;
-          state = State::LoadCur;
+          phase = Phase::LoadTarget;
         }
 
-        State::Done: {
-          done = 1;
-          state = State::Init;
+        Phase::Done: {
+          if state == State::DetectPress {
+            key_tgt_ind = 2;
+            phase = Phase::LoadTarget;
+            state = State::DetectRelease;
+          } else {
+            done = 1;
+            phase = Phase::Init;
+            state = State::DetectPress;
+          }
         }
       }
     }

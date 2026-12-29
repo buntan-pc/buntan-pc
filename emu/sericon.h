@@ -31,6 +31,9 @@ struct Screen {
 // "04" や "02+04"（修飾キー+キーコード、16 進）を、USB キーボードのレポートに変換する
 uint64_t parse_key(const std::string& s);
 
+// "00+04+05"（修飾キー+キーコード... 、16 進、キーは 6 個まで）を、USB キーボードのレポートに変換する
+uint64_t parse_report(const std::string& s);
+
 // sericon の RTL を動かす
 //
 // UART で接続する方法は 2 つあり、片方だけを使う。
