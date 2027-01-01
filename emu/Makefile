@@ -24,6 +24,10 @@ VERILATOR_FLAGS := \
 	-O3 --x-assign fast --x-initial fast \
 	--cc --exe --build -j 0 --no-skip-identical
 
+GUI      := obj_dir/gui/buntanpc-gui
+FONT_TXT := $(SERICON_SRC)/hankaku.txt
+MAKEFONT := ../sericon/controller_rev1/makefont.py
+
 TEST_CPU := obj_dir/cpu/test_cpu
 CPU_SV   := $(addprefix ../cpu/, cpu.sv alu.sv stack.sv signals.sv signalizer.sv decoder.sv)
 
@@ -57,6 +61,24 @@ $(BUNTANPC): $(SERICON) $(BOARD_SV) ../cpu/common.sv board.h board.cpp cpu.h fas
 		$(BOARD_SV) \
 		$(abspath board.cpp fast_board.cpp system.cpp sdcard.cpp buntanpc_main.cpp) \
 		$(abspath $(addprefix $(dir $(SERICON)), sericon.o Vsericon__ALL.a))
+
+# GUI 版は SDL2 を必要とするので、all には含めない
+.PHONY: gui
+gui: $(GUI) dos
+
+obj_dir/gui/font.inc: $(FONT_TXT) $(MAKEFONT) Makefile
+	mkdir -p $(@D)
+	$(MAKEFONT) -o $(@D)/font.hex $<
+	sed 's/.*/0x&,/' $(@D)/font.hex > $@
+
+# コアは、$(BUNTANPC) と $(SERICON) のビルドで作られたライブラリとオブジェクトを使う。
+$(GUI): $(BUNTANPC) gui_main.cpp obj_dir/gui/font.inc system.h sericon.h speaker.h board.h sdcard.h Makefile
+	@pkg-config --exists sdl2 || { \
+		echo "error: GUI 版のビルドには SDL2 が必要です（Ubuntu では sudo apt install libsdl2-dev）" >&2; exit 1; }
+	$(CXX) -std=c++17 -O2 -I$(@D) $$(pkg-config --cflags sdl2) -o $@ gui_main.cpp \
+		$(addprefix $(dir $(BUNTANPC)), board.o fast_board.o system.o sdcard.o verilated*.o Vboard__ALL.a) \
+		$(addprefix $(dir $(SERICON)), sericon.o Vsericon__ALL.a) \
+		$$(pkg-config --libs sdl2) -pthread -latomic
 
 $(TEST_CPU): $(CPU_SV) ../cpu/common.sv rtl/cpu.vlt cpu.h test_cpu.cpp Makefile
 	mkdir -p $(@D)

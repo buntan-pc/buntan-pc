@@ -20,6 +20,8 @@ struct Screen {
   std::array<std::array<uint8_t, kColumns>, kLines> cells;
   int cursor_line, cursor_column; // 左上を 0, 0 とする
   bool cursor_visible;
+  bool statusline;             // 最上段がステータスラインかどうか
+  uint32_t color_fg, color_bg; // 0xRRGGBB
 
   // 表示できない文字は Unicode の制御文字用記号に置き換え、行末の空白は除く
   std::string line_text(int line) const;

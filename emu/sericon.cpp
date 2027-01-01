@@ -191,7 +191,8 @@ Screen Sericon::screen() const {
   }
 
   // ステータスラインは、標準バッファの最上段に重ねて表示される
-  if (!ext && r.controller_top__DOT__statusline_is_active) {
+  s.statusline = !ext && r.controller_top__DOT__statusline_is_active;
+  if (s.statusline) {
     for (int column = 0; column < Screen::kColumns; ++column) {
       s.cells[0][column] = r.controller_top__DOT__scrn_status__DOT__mem[column];
     }
@@ -200,5 +201,7 @@ Screen Sericon::screen() const {
   s.cursor_line = r.controller_top__DOT__scrn_wr_pos_line[ext];
   s.cursor_column = r.controller_top__DOT__scrn_wr_pos_offset[ext];
   s.cursor_visible = !ext; // 代替バッファではカーソルが描画されない
+  s.color_fg = r.controller_top__DOT__color_fg;
+  s.color_bg = r.controller_top__DOT__color_bg;
   return s;
 }
